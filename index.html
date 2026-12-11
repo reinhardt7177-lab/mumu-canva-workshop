@@ -76,6 +76,88 @@ a{color:inherit}
 /* 말한 문장이 앱이 되는 장면: 강조 문장 */
 .say{display:inline-block;background:var(--card);border:.18cqw solid var(--navy);border-radius:1.4cqw;padding:.5em .8em;font-weight:700;color:var(--navy);margin-top:.9em;box-shadow:.35cqw .35cqw 0 var(--navy)}
 
+/* 장면 5: 커서가 앱을 조립하는 모션 그래픽 */
+.builder{position:absolute;right:3.5cqw;top:50%;width:58cqw;height:36cqw;border-radius:1.3cqw;background:#fffaf0;border:.2cqw solid var(--navy);
+  box-shadow:.6cqw .6cqw 0 var(--navy),0 2cqw 5cqw rgba(31,49,87,.35);display:grid;grid-template-rows:2.4cqw 1fr;overflow:hidden;z-index:2;
+  font-size:1cqw;color:var(--navy);opacity:0;transform:translateY(-46%) scale(.96);transition:opacity .8s .8s,transform 1s .8s cubic-bezier(.2,.7,.2,1)}
+.scene.in .builder{opacity:1;transform:translateY(-50%)}
+.bbar{display:flex;align-items:center;gap:.55cqw;padding:0 1cqw;background:var(--navy);color:var(--paper);font-weight:700;font-size:.95cqw}
+.bbar i{width:.75cqw;height:.75cqw;border-radius:50%;background:#ff6b5b}.bbar i+i{background:#ffc53d}.bbar i+i+i{background:#3ddc84}
+.bbar .ttl{margin-left:.5cqw}
+.bbar .st{margin-left:auto;background:var(--orange);color:#fff;border-radius:99px;padding:.15cqw .9cqw;font-size:.85cqw;transition:background .3s}
+.bbar .st.done{background:#2bb673}
+.bpane{display:grid;grid-template-columns:19cqw 1fr;min-height:0}
+.chat{display:flex;flex-direction:column;gap:.7cqw;padding:1cqw;border-right:.15cqw solid #e7dcc6;min-height:0;overflow:hidden}
+.msgs{flex:1;display:flex;flex-direction:column;gap:.7cqw;min-height:0;overflow:hidden}
+.msg{border-radius:.9cqw;padding:.65cqw .85cqw;font-size:.92cqw;line-height:1.45;white-space:pre-line;animation:msgIn .4s cubic-bezier(.2,.8,.3,1.2)}
+.msg.me{align-self:flex-end;background:var(--navy);color:var(--paper);border-bottom-right-radius:.2cqw;max-width:94%}
+.msg.ai{background:#fff;border:.12cqw solid #e2d6bd;border-bottom-left-radius:.2cqw}
+.todo{list-style:none;margin:.35cqw 0 0;padding:0;display:grid;gap:.28cqw;white-space:normal}
+.todo li{display:flex;gap:.5cqw;align-items:center;color:#a2a9bb;transition:color .3s}
+.todo li::before{content:"";width:.95cqw;height:.95cqw;border-radius:50%;border:.15cqw solid #c9cfdc;flex:none;box-sizing:border-box;display:grid;place-items:center;font-size:.6cqw;font-weight:900;color:#fff}
+.todo li.run{color:var(--navy);font-weight:700}.todo li.run::before{border-color:var(--orange);border-top-color:transparent;animation:spin .7s linear infinite}
+.todo li.ok{color:var(--navy)}.todo li.ok::before{content:"✓";background:#2bb673;border-color:#2bb673}
+.code{background:#141a33;color:#9fe8c8;font:600 .74cqw/1.55 ui-monospace,Consolas,monospace;border-radius:.7cqw;padding:.55cqw .8cqw;height:5cqw;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.code div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;animation:msgIn .3s}
+.code div:last-child{color:#fff}
+.input{display:flex;align-items:center;gap:.5cqw;border:.15cqw solid var(--navy);border-radius:.8cqw;padding:.45cqw .5cqw .45cqw .8cqw;background:#fff;font-size:.9cqw;min-height:2.7cqw}
+.input span{flex:1;white-space:pre-line;line-height:1.35;color:var(--navy)}
+.input span:empty::before{content:"만들고 싶은 앱을 말해 보세요";color:#a2a9bb}
+.input .caret{display:inline-block;width:.12cqw;height:1.05cqw;background:var(--navy);vertical-align:-.15cqw;animation:blink 1s steps(1) infinite}
+.send{flex:none;width:2cqw;height:2cqw;border-radius:50%;background:var(--orange);display:grid;place-items:center;color:#fff;font-weight:900;font-size:1cqw}
+.bapp{position:relative;background:#121833;padding:1.1cqw;display:grid;grid-template-rows:2.6cqw 1fr;gap:1cqw;min-height:0;overflow:hidden;
+  background-image:radial-gradient(#ffffff16 .09cqw,transparent .11cqw);background-size:1.2cqw 1.2cqw}
+.pop{opacity:0;transform:translateY(-1cqw);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.3,1.3)}
+.pop.on{opacity:1;transform:none}
+.ahead{display:flex;align-items:center;gap:.8cqw;color:#fff;font-weight:800;font-size:1.15cqw}
+.ahead .logo{background:#ffd23f;color:#121833;padding:.15cqw .55cqw;border-radius:.3cqw;font-size:.75cqw}
+.xp{flex:1;height:.7cqw;border:.12cqw solid #3a4370;border-radius:99px;overflow:hidden}
+.xp i{display:block;height:100%;width:0;background:linear-gradient(90deg,#2de2b0,#7c5cff);transition:width .6s}
+.timer{font:800 1.2cqw ui-monospace,Consolas,monospace;color:#b9a8ff;min-width:4.2cqw;text-align:right}
+.abody{display:grid;grid-template-columns:8cqw 1fr;gap:1cqw;min-height:0}
+.side{display:grid;align-content:start;gap:.5cqw}
+.mode{border:.12cqw solid #3a4370;color:#cfd5ef;border-radius:.4cqw;padding:.35cqw .4cqw;font-size:.78cqw;font-weight:700;text-align:center;transition:.25s}
+.mode.sel{background:#ffd23f;color:#121833;border-color:#ffd23f}
+.mode.vs.sel{background:#ff4f8b;border-color:#ff4f8b;color:#fff}
+.score{margin-top:.4cqw;border:.12cqw solid #3a4370;border-radius:.5cqw;padding:.5cqw;text-align:center;color:#8f99c2;font-size:.7cqw;font-weight:700}
+.score b{display:block;font:800 1.8cqw/1.2 ui-monospace,Consolas,monospace;color:#ffd23f}
+.bturn{font-size:.78cqw;font-weight:800;color:#fff;text-align:center;border-radius:.4cqw;padding:.3cqw;background:#2a3262;transition:background .3s}
+.bturn.p2{background:#ff4f8b}.bturn.p1{background:#3d7bff}
+.cgrid{display:grid;grid-template-columns:repeat(4,5.5cqw);grid-auto-rows:5.5cqw;gap:.7cqw;align-content:center;justify-content:center;perspective:40cqw}
+.card{position:relative;border:.12cqw dashed transparent;border-radius:.6cqw;transition:border-color .4s}
+.bapp.wire .card{border-color:#ffffff35}
+.card.in{border-color:transparent}
+.ci{position:absolute;inset:0;transform-style:preserve-3d;opacity:0;transform:translateY(-2.5cqw) scale(.7);transition:opacity .3s,transform .5s cubic-bezier(.3,.8,.3,1.15)}
+.card.in .ci{opacity:1;transform:none}
+.card.in.up .ci{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:.6cqw;backface-visibility:hidden;display:grid;place-items:center}
+.back{background:#5b3fd6 repeating-linear-gradient(45deg,#ffffff26 0 .45cqw,transparent .45cqw .9cqw);border:.15cqw solid #8c74ff}
+.face{transform:rotateY(180deg);border:.15cqw solid #ffffff66}
+.face svg{width:60%;height:60%;fill:#fff}
+.card.match .face{box-shadow:0 0 0 .2cqw #fff,0 0 1.8cqw .5cqw #ffd23f;animation:cardPop .5s}
+.card.done .face{box-shadow:0 0 0 .12cqw #ffffff55}
+.big{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font:900 3cqw/1 "Pretendard",sans-serif;color:#fff;letter-spacing:.02em;white-space:nowrap;
+  text-shadow:0 0 1cqw #ff4f8b,0 0 2.4cqw #7c5cff;pointer-events:none;animation:bigIn .9s cubic-bezier(.2,.8,.3,1.3) both;z-index:3}
+.big.gold{color:#ffd23f;text-shadow:0 0 1cqw #ff7a1a,0 0 2.6cqw #ffd23f;font-size:4.2cqw}
+.confetti{position:absolute;left:50%;top:50%;width:.6cqw;height:1cqw;border-radius:.1cqw;z-index:2;animation:boom 1.6s cubic-bezier(.1,.7,.3,1) forwards}
+.cur{position:absolute;left:0;top:0;width:1.35cqw;z-index:6;pointer-events:none;transition-property:transform,opacity;transition-duration:1s,.4s;transition-timing-function:cubic-bezier(.45,.05,.2,1),ease;will-change:transform}
+.cur.main{width:1.9cqw;z-index:8;filter:drop-shadow(.15cqw .25cqw .2cqw rgba(0,0,0,.35))}
+.cur.hide{opacity:0}
+.cur svg{display:block;width:100%;transform-origin:10% 5%;transition:transform .12s}
+.cur path{fill:var(--c);stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+.cur.main path{stroke:#1f3157}
+.cur em{position:absolute;left:1cqw;top:1.15cqw;font:800 .6cqw/1 "Pretendard",sans-serif;font-style:normal;color:#fff;background:var(--c);padding:.2cqw .38cqw;border-radius:.25cqw;white-space:nowrap;box-shadow:0 .1cqw .3cqw rgba(0,0,0,.25)}
+.cur.main em{font-size:.75cqw;left:1.5cqw;top:1.7cqw}
+.cur.press svg{transform:scale(.8)}
+.rip{position:absolute;width:3cqw;height:3cqw;margin:-1.5cqw 0 0 -1.5cqw;border-radius:50%;border:.25cqw solid var(--orange);z-index:5;pointer-events:none;animation:rip .55s ease-out forwards}
+@keyframes spin{to{rotate:360deg}}
+@keyframes blink{50%{opacity:0}}
+@keyframes msgIn{from{opacity:0;transform:translateY(.6cqw)}}
+@keyframes cardPop{50%{scale:1.12}}
+@keyframes bigIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}60%{opacity:1}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+@keyframes rip{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(1.4)}}
+
 /* 정리 카드 */
 .wrap{padding:16vh clamp(20px,8vw,120px) 14vh;scroll-snap-align:start}
 .wrap h3{font-size:clamp(32px,4.4vw,64px);letter-spacing:-.035em;line-height:1.15}
@@ -88,6 +170,9 @@ a{color:inherit}
 
 /* 복사용 요청문 */
 .prompt+.prompt{margin-top:18px}
+.gem{margin-top:56px;max-width:62em}
+.gem .how{margin-top:6px}
+.gem+.prompt{margin-top:28px}
 .prompt{margin-top:56px;background:var(--navy);color:var(--paper);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:start}
 .prompt .tag{grid-column:1/-1;font-size:14px;font-weight:700;letter-spacing:.14em;color:#f5a46a}
 .prompt pre{font:inherit;font-size:clamp(20px,2vw,28px);font-weight:700;line-height:1.55;white-space:pre-wrap}
@@ -197,6 +282,7 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:760px){
+  .builder{display:none}
   .top nav a{padding:6px 10px;font-size:14px}
   .scene{height:auto;padding:40px 0}
   .stage{width:100vw}
@@ -210,6 +296,7 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .stage img,.copy>*{transition:none;opacity:1;transform:none}
+  .builder{transition:none;opacity:1;transform:translateY(-50%)}
 }
 </style>
 </head>
@@ -292,6 +379,27 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
 <section class="scene">
   <div class="stage">
     <img src="01_바이브코딩설명/그림/05_말이_앱으로.webp" alt="말풍선에서 나온 빛이 태블릿 속 카드 짝 맞추기 게임이 되는 모습">
+    <div class="builder" id="builder" aria-label="말로 요청하자 AI 커서 수십 개가 몰려와 카드 짝맞추기 게임을 조립하고 테스트하는 모션 그래픽">
+      <div class="bbar"><i></i><i></i><i></i><span class="ttl">AI 앱 빌더 · 무무 게임존</span><span class="st" id="bStatus">대기 중</span></div>
+      <div class="bpane">
+        <div class="chat">
+          <div class="msgs" id="bMsgs"></div>
+          <div class="code" id="bCode"></div>
+          <div class="input"><span id="bInput"></span><b class="caret"></b><b class="send" id="bSend">↑</b></div>
+        </div>
+        <div class="bapp" id="bApp">
+          <div class="ahead pop" id="bHead"><span class="logo">ARCADE</span>무무 게임존<span class="xp"><i id="bXp"></i></span><span class="timer pop" id="bTimer">00:00</span></div>
+          <div class="abody">
+            <div class="side pop" id="bSide">
+              <div class="mode sel">자유</div><div class="mode">타이머</div><div class="mode vs" id="bVs">2인 대전</div>
+              <div class="score pop" id="bScoreBox">SCORE<b id="bScore">0</b></div>
+              <div class="bturn pop" id="bTurn">P1 차례</div>
+            </div>
+            <div class="cgrid" id="bGrid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="copy low">
       <span class="no">05 · 말</span>
       <h3>이제는<br>말로 앱을</h3>
@@ -309,8 +417,19 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
     <div class="step"><span class="n">STEP 2</span><h4>써 보기</h4><p>AI가 만든 화면을 직접 눌러 보고 의도대로 움직이는지 확인합니다.</p></div>
     <div class="step"><span class="n">STEP 3</span><h4>고치기</h4><p>바꿀 부분 하나와 그대로 둘 부분을 함께 말합니다.</p></div>
   </div>
+  <div class="gem">
+    <span class="mini">직접 해 보기 · Gemini 캔버스로 만들기</span>
+    <ol class="how">
+      <li><div><b>Gemini 열기</b>gemini.google.com에 구글 계정으로 들어갑니다.<div class="path"><i>gemini.google.com</i></div></div></li>
+      <li><div><b>캔버스 켜기</b>입력창 아래 + 단추를 누르고 캔버스(Canvas)를 고릅니다.<div class="path"><i>+</i><i>캔버스</i></div></div></li>
+      <li><div><b>요청문 보내기</b>아래 STEP 1 요청문을 복사해 붙여 넣고 보냅니다. 오른쪽에 게임이 만들어지고 바로 눌러 볼 수 있습니다.<div class="path"><i>붙여 넣기</i><i>보내기</i><i>미리보기에서 플레이</i></div></div></li>
+      <li><div><b>한 가지씩 고치기</b>직접 해 보고 바꿀 점은 STEP 3처럼 하나씩 요청합니다. 바뀐 내용은 저절로 저장됩니다.</div></li>
+      <li><div><b>링크로 나누기</b>캔버스 오른쪽 위 공유 및 내보내기(Share &amp; export)에서 공유를 누르고 링크를 복사합니다.<div class="path"><i>공유 및 내보내기</i><i>공유</i><i>링크 복사</i></div></div></li>
+    </ol>
+    <p class="src">알아 둘 점 · 공유 링크는 웹(gemini.google.com)에서 열리고 모바일 Gemini 앱에서는 열리지 않습니다. 링크를 받은 사람도 앱 데이터를 바꿀 수 있으니 개인정보는 넣지 않습니다. 학교·기관 계정은 공개 링크가 꺼져 있을 수 있고, 관리자가 허용하면 Google 클래스룸으로 바로 공유할 수 있습니다. 근거 · <a href="https://support.google.com/gemini/answer/16047321?hl=ko" target="_blank" rel="noopener">Gemini 캔버스 도움말</a> · <a href="https://workspaceupdates.googleblog.com/2026/06/educators-and-students-can-now-share-Gemini-Canvas-creations-directly-to-Google-Classroom.html" target="_blank" rel="noopener">클래스룸 공유 안내</a> (2026. 12. 11. 확인)</p>
+  </div>
   <div class="prompt">
-    <span class="tag">STEP 1 말하기 · 이 요청문 하나로 시작한 게임이 PART 2의 짝맞추기입니다</span>
+    <span class="tag">STEP 1 말하기 · Gemini 캔버스에 그대로 붙여 넣으세요</span>
     <pre id="p1">초등학생이 쉬는 시간에 할 카드 짝맞추기 게임을 만들어 줘.
 - 4×4 칸에 그림 카드 8쌍을 섞어서 뒤집어 놓아.
 - 시작하면 3초 동안 카드를 모두 보여 준 뒤 다시 뒤집어.
@@ -883,6 +1002,178 @@ addEventListener('keydown', e => {
   if (i < 0 || Math.abs(tops[i]) > room) scrollBy({top: (next ? 1 : -1) * room * .85, behavior: 'smooth'});
   else list[i].scrollIntoView({behavior: 'smooth'});
 });
+
+// 장면 5: 커서 수십 개가 몰려와 앱을 조립하는 모션 그래픽
+(() => {
+  const B = document.getElementById('builder'); if (!B) return;
+  const $ = id => document.getElementById(id);
+  const msgs = $('bMsgs'), code = $('bCode'), input = $('bInput'), send = $('bSend'), app = $('bApp'), grid = $('bGrid'),
+        status = $('bStatus'), timerEl = $('bTimer'), scoreEl = $('bScore'), xp = $('bXp'), turn = $('bTurn'), vs = $('bVs');
+  const ICON = {
+    bolt:['#14b8a6','<polygon points="13,2 4,14 11,14 9,22 20,9 13,9 15,2"/>'],
+    crown:['#f5a700','<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'],
+    ghost:['#ff4f8b','<path d="M5 21V11a7 7 0 0 1 14 0v10l-2.4-2-2.3 2-2.3-2-2.3 2-2.3-2z"/><circle cx="9.5" cy="11" r="1.4" fill="#ff4f8b"/><circle cx="14.5" cy="11" r="1.4" fill="#ff4f8b"/>'],
+    robot:['#3d7bff','<rect x="4" y="7" width="16" height="12" rx="3"/><rect x="11" y="2" width="2" height="5"/><circle cx="9" cy="13" r="1.6" fill="#3d7bff"/><circle cx="15" cy="13" r="1.6" fill="#3d7bff"/>'],
+    diamond:['#0ea5e9','<path d="M6 3h12l4 6-10 12L2 9z"/>'],
+    star:['#8b5cf6','<polygon points="12,2 15,9 22,9.5 16.5,14 18.5,21 12,17 5.5,21 7.5,14 2,9.5 9,9"/>'],
+    trophy:['#ff7a1a','<path d="M6 3h12v4a6 6 0 0 1-5 5.9V16h3v3H8v-3h3v-3.1A6 6 0 0 1 6 7z"/><path d="M3 4h3v3H3zM18 4h3v3h-3z"/>'],
+    heart:['#ef4444','<path d="M12 21s-8-5.4-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.6-8 11-8 11z"/>']
+  };
+  const DECK = ['bolt','crown','ghost','robot','diamond','star','trophy','heart','crown','heart','bolt','trophy','robot','ghost','star','diamond'];
+  const PROMPT = '짝맞추기 게임 만들어 줘!\n4×4 카드 8쌍, 3초 미리보기,\n콤보 점수랑 타이머, 2인 대전도!';
+  const STEPS = ['게임판과 메뉴 그리기','카드 16장 섞어 놓기','3초 미리보기','뒤집기 · 짝 확인 · 콤보 점수','2인 대전 모드'];
+  const CODE = [
+    ['const app = createArcade("무무 게임존");','layout.side(["자유","타이머","2인 대전"]);'],
+    ['const deck = shuffle([...icons, ...icons]);','grid.render(4, 4, deck);'],
+    ['await preview(deck, 3000);','deck.forEach(card => card.hide());'],
+    ['card.onclick = () => flip(card);','if (a.icon === b.icon) score += 100 * ++combo;'],
+    ['mode.vs = { players: 2, bonusTurn: true };','game.start(); timer.run();']
+  ];
+  // 커서 36개: 0번은 선생님, 나머지는 AI
+  const N = 36, COLORS = ['#e0752f','#3d7bff','#ff4f8b','#14b8a6','#8b5cf6','#f5a700','#22c55e','#ef4444','#0ea5e9','#ff7a1a','#a855f7','#10b981'];
+  const TAGS = {0:'나',1:'P1',2:'P2',5:'레이아웃',9:'카드',13:'카드',17:'점수',21:'타이머',25:'디자인',29:'버튼',33:'효과'};
+  const curs = Array.from({length: N}, (_, i) => {
+    const el = document.createElement('div'); el.className = 'cur hide' + (i ? '' : ' main');
+    el.style.setProperty('--c', i ? COLORS[i % COLORS.length] : '#e0752f');
+    el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 2l17 9.5-7.6 1.6L9 21z"/></svg>' + (TAGS[i] ? `<em>${TAGS[i]}</em>` : '');
+    B.append(el); return {el, x: 0, y: 0, busy: false};
+  });
+  const me = curs[0], P1 = curs[1], P2 = curs[2], swarm = curs.slice(1), workers = curs.slice(3);
+  let token = 0, running = false, tick = null, sec = 0, score = 0, wander = false;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms, t) => new Promise((res, rej) => setTimeout(() => t === token ? res() : rej('stop'), ms));
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const W = () => B.offsetWidth, H = () => B.offsetHeight;
+  const cards = () => [...grid.children];
+  const say = s => { status.textContent = s; status.classList.toggle('done', s.startsWith('완성')); };
+  const line = s => { const d = document.createElement('div'); d.textContent = s; code.append(d); while (code.children.length > 3) code.firstChild.remove(); };
+  const setScore = v => { score = v; scoreEl.textContent = v; xp.style.width = Math.min(100, v / 18) + '%'; };
+  const big = (txt, gold) => { app.querySelectorAll('.big').forEach(e => e.remove()); const d = document.createElement('div'); d.className = 'big' + (gold ? ' gold' : ''); d.textContent = txt; app.append(d); };
+  const move = (c, x, y, ms = 1000) => { c.el.style.transitionDuration = `${ms}ms,.4s`; c.el.style.transform = `translate(${x}px,${y}px)`; c.x = x; c.y = y; };
+  const jump = (c, x, y) => { c.el.style.transition = 'none'; c.el.style.transform = `translate(${x}px,${y}px)`; c.x = x; c.y = y; c.el.offsetWidth; c.el.style.transition = ''; };
+  const edge = () => { const w = W(), h = H(), s = Math.floor(Math.random() * 4);
+    return s === 0 ? {x: rnd(0, w), y: -h * .08} : s === 1 ? {x: w * 1.04, y: rnd(0, h)} : s === 2 ? {x: rnd(0, w), y: h * 1.08} : {x: -w * .04, y: rnd(0, h)}; };
+  const rel = el => { const b = B.getBoundingClientRect(), r = el.getBoundingClientRect(), k = B.offsetWidth / b.width;
+    return {x: (r.left - b.left) * k, y: (r.top - b.top) * k, w: r.width * k, h: r.height * k}; };
+  // 쉬는 커서는 화면 위를 바쁘게 돌아다닌다
+  setInterval(() => { if (!wander) return; workers.concat(P1, P2).forEach(c => { if (!c.busy && Math.random() < .4) move(c, rnd(.03, .97) * W(), rnd(.08, .95) * H(), rnd(700, 1500)); }); }, 650);
+  // 커서가 부품을 집어 와 제자리에 붙인다
+  function carry(target, mover, c, ms, pre) {
+    pre && pre(); mover.style.transition = 'none';
+    const r = rel(target), from = edge(), gx = r.w * .45, gy = r.h * .4;
+    mover.style.transform = `translate(${from.x - r.x}px,${from.y - r.y}px) rotate(${rnd(-14, 14)}deg) scale(.9)`; mover.style.opacity = '1';
+    c.busy = true; c.el.classList.remove('hide'); jump(c, from.x + gx, from.y + gy); mover.offsetWidth;
+    requestAnimationFrame(() => {
+      mover.style.transition = `transform ${ms}ms cubic-bezier(.45,.05,.2,1)`; mover.style.transform = 'none'; move(c, r.x + gx, r.y + gy, ms);
+    });
+    setTimeout(() => { mover.style.transition = ''; mover.style.transform = ''; mover.style.opacity = '';
+      mover.animate([{filter: 'brightness(1.9)'}, {filter: 'none'}], {duration: 450}); c.busy = false; }, ms + 40);
+  }
+  const carryPop = (el, c, ms) => carry(el, el, c, ms, () => { el.style.transition = 'none'; el.classList.add('on'); });
+  function build() {
+    grid.innerHTML = DECK.map(k => `<div class="card" data-k="${k}"><div class="ci"><div class="back"></div><div class="face" style="background:${ICON[k][0]}"><svg viewBox="0 0 24 24">${ICON[k][1]}</svg></div></div></div>`).join('');
+  }
+  function reset() {
+    clearInterval(tick); sec = 0; wander = false; timerEl.textContent = '00:00'; setScore(0);
+    msgs.innerHTML = ''; code.innerHTML = ''; input.textContent = ''; say('대기 중');
+    app.classList.remove('wire'); app.querySelectorAll('.pop').forEach(e => { e.classList.remove('on'); e.style.cssText = ''; });
+    app.querySelectorAll('.big,.confetti').forEach(e => e.remove());
+    vs.classList.remove('sel'); vs.parentElement.firstElementChild.classList.add('sel');
+    turn.className = 'bturn pop'; turn.textContent = 'P1 차례'; build();
+    curs.forEach(c => { c.busy = false; c.el.classList.add('hide'); const p = edge(); jump(c, p.x, p.y); });
+    jump(me, W() * .3, H() * 1.1); me.el.classList.remove('hide');
+  }
+  async function click(c, el, t, ms = 750) {
+    const r = rel(el); c.busy = true; c.el.classList.remove('hide'); move(c, r.x + r.w * .5, r.y + r.h * .55, ms); await wait(ms + 40, t);
+    c.el.classList.add('press'); const s = document.createElement('span'); s.className = 'rip'; s.style.left = c.x + 'px'; s.style.top = c.y + 'px';
+    s.style.borderColor = getComputedStyle(c.el).getPropertyValue('--c'); B.append(s);
+    setTimeout(() => s.remove(), 600); await wait(140, t); c.el.classList.remove('press');
+  }
+  const flip = (i, up = true) => cards()[i].classList.toggle('up', up);
+  async function pair(c, a, b, t, combo) {
+    await click(c, cards()[a], t, 600); flip(a); await wait(220, t);
+    await click(c, cards()[b], t, 600); flip(b); await wait(500, t);
+    if (DECK[a] === DECK[b]) {
+      [a, b].forEach(i => cards()[i].classList.add('match')); setScore(score + 100 * combo);
+      big(combo > 1 ? `COMBO ×${combo}` : 'MATCH!'); await wait(850, t);
+      [a, b].forEach(i => { cards()[i].classList.remove('match'); cards()[i].classList.add('done'); });
+      return true;
+    }
+    big('MISS'); await wait(650, t); flip(a, false); flip(b, false); await wait(300, t); return false;
+  }
+  function confetti() {
+    const cols = ['#ffd23f','#ff4f8b','#2de2b0','#7c5cff','#ff7a1a','#3d7bff'];
+    for (let i = 0; i < 46; i++) {
+      const c = document.createElement('i'); c.className = 'confetti';
+      const a = Math.random() * Math.PI * 2, d = 8 + Math.random() * 18;
+      c.style.background = cols[i % cols.length];
+      c.style.setProperty('--x', Math.cos(a) * d + 'cqw'); c.style.setProperty('--y', Math.sin(a) * d * .7 + 'cqw'); c.style.setProperty('--r', (Math.random() * 720 - 360) + 'deg');
+      c.style.animationDelay = Math.random() * .15 + 's'; app.append(c);
+    }
+  }
+  async function run(t) {
+    reset(); await wait(800, t);
+    say('요청 입력 중'); const ri = rel(input); move(me, ri.x + ri.w * .3, ri.y + ri.h * .5, 900); await wait(950, t);
+    for (const ch of PROMPT) { input.textContent += ch; await wait(ch === '\n' ? 220 : 38, t); }
+    await click(me, send, t, 500);
+    const m = document.createElement('div'); m.className = 'msg me'; m.textContent = PROMPT; msgs.append(m); input.textContent = '';
+    await wait(400, t);
+    const ai = document.createElement('div'); ai.className = 'msg ai';
+    ai.innerHTML = `AI 커서 ${N - 1}개가 나눠서 만들게요.<ul class="todo">` + STEPS.map(s => `<li>${s}</li>`).join('') + '</ul>';
+    msgs.append(ai); say(`AI 커서 ${N - 1}개 작업 중`); me.el.classList.add('hide');
+    // 커서 떼가 몰려온다
+    swarm.forEach((c, i) => { setTimeout(() => { if (t !== token) return; c.el.classList.remove('hide'); move(c, rnd(.05, .95) * W(), rnd(.1, .92) * H(), rnd(600, 1300)); }, i * 35); });
+    await wait(900, t); wander = true;
+    const li = [...ai.querySelectorAll('li')];
+    const step = async (i, body) => { li[i].className = 'run'; for (const c of CODE[i]) { line(c); await wait(220, t); } await body(); li[i].className = 'ok'; await wait(200, t); };
+    await step(0, async () => {
+      app.classList.add('wire');
+      carryPop($('bHead'), workers[2], 1000); await wait(160, t); carryPop($('bSide'), workers[6], 1100); await wait(1250, t);
+    });
+    await step(1, async () => {
+      cards().forEach((card, i) => setTimeout(() => { if (t === token) carry(card, card.firstElementChild, workers[(i * 2 + 1) % workers.length], rnd(900, 1300), () => card.classList.add('in')); }, i * 85));
+      await wait(16 * 85 + 1450, t);
+    });
+    await step(2, async () => {
+      say('미리보기 실행'); cards().forEach(c => c.classList.add('up'));
+      for (const n of ['3','2','1']) { big(n); await wait(600, t); }
+      app.querySelector('.big')?.remove(); cards().forEach(c => c.classList.remove('up')); await wait(450, t);
+    });
+    await step(3, async () => {
+      carryPop($('bScoreBox'), workers[14], 900); await wait(150, t); carryPop(timerEl, workers[18], 900); await wait(1000, t);
+      tick = setInterval(() => { sec++; timerEl.textContent = `00:${String(sec).padStart(2,'0')}`; }, 1000);
+    });
+    await step(4, async () => {
+      await click(workers[26], vs, t, 700); workers[26].busy = false; vs.classList.add('sel'); vs.parentElement.firstElementChild.classList.remove('sel');
+      carryPop(turn, workers[22], 800); turn.classList.add('p1'); await wait(900, t);
+    });
+    say(`AI 커서 ${N - 1}개 테스트 중`); line('// P1, P2 커서가 직접 눌러 보며 확인 중…');
+    let combo = 1;
+    if (await pair(P1, 0, 10, t, combo)) combo++;
+    if (await pair(P1, 1, 8, t, combo)) combo++;
+    await pair(P1, 5, 2, t, combo); combo = 1; P1.busy = false;
+    turn.className = 'bturn pop on p2'; turn.textContent = 'P2 차례'; await wait(350, t);
+    if (await pair(P2, 2, 13, t, combo)) combo++;
+    await pair(P2, 5, 14, t, combo); P2.busy = false;
+    for (const [a, b] of [[3,12],[4,15],[6,11],[7,9]]) { flip(a); flip(b); cards()[a].classList.add('done'); cards()[b].classList.add('done'); setScore(score + 100); await wait(230, t); }
+    clearInterval(tick); line('confetti(); showClear(time);');
+    big('CLEAR!', true); confetti(); say('완성! 바로 실행 가능');
+    // 일을 마친 커서 떼가 흩어진다
+    wander = false; swarm.forEach(c => { const p = edge(); move(c, p.x, p.y, rnd(900, 1600)); });
+    await wait(4200, t);
+  }
+  function finalState() {
+    reset(); msgs.innerHTML = `<div class="msg me">${PROMPT}</div><div class="msg ai">AI 커서 ${N - 1}개가 나눠서 만들었어요.<ul class="todo">${STEPS.map(s => `<li class="ok">${s}</li>`).join('')}</ul></div>`;
+    app.classList.add('wire'); app.querySelectorAll('.pop').forEach(e => e.classList.add('on')); turn.classList.add('p2'); turn.textContent = 'P2 차례';
+    vs.classList.add('sel'); cards().forEach(c => c.classList.add('in','up','done')); setScore(1500); timerEl.textContent = '00:24';
+    CODE.flat().slice(-3).forEach(line); big('CLEAR!', true); say('완성! 바로 실행 가능'); curs.forEach(c => c.el.classList.add('hide'));
+  }
+  const start = async () => { if (running) return; running = true; const t = ++token; try { while (true) await run(t); } catch (e) {} };
+  const stop = () => { token++; running = false; wander = false; clearInterval(tick); };
+  if (reduce) { finalState(); return; }
+  reset();
+  new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? start() : stop()), {threshold: .45}).observe(B.closest('.scene'));
+})();
 </script>
 </body>
 </html>
