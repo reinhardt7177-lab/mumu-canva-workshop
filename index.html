@@ -87,6 +87,7 @@ a{color:inherit}
 .step p{font-size:18px;color:var(--navy-2)}
 
 /* 복사용 요청문 */
+.prompt+.prompt{margin-top:18px}
 .prompt{margin-top:56px;background:var(--navy);color:var(--paper);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:start}
 .prompt .tag{grid-column:1/-1;font-size:14px;font-weight:700;letter-spacing:.14em;color:#f5a46a}
 .prompt pre{font:inherit;font-size:clamp(20px,2vw,28px);font-weight:700;line-height:1.55;white-space:pre-wrap}
@@ -294,7 +295,7 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
     <div class="copy low">
       <span class="no">05 · 말</span>
       <h3>이제는<br>말로 앱을</h3>
-      <p>원하는 것을 설명하면 AI가 코드를 씁니다.<br><span class="say">그림 네 쌍을 섞어 줘.</span></p>
+      <p>원하는 것을 설명하면 AI가 코드를 씁니다.<br><span class="say">짝맞추기 게임 만들어 줘!</span></p>
     </div>
   </div>
 </section>
@@ -309,10 +310,20 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
     <div class="step"><span class="n">STEP 3</span><h4>고치기</h4><p>바꿀 부분 하나와 그대로 둘 부분을 함께 말합니다.</p></div>
   </div>
   <div class="prompt">
-    <span class="tag">첫 요청 예시 · 무무메모리카드</span>
-    <pre id="p1">그림 네 쌍을 섞어 줘.
-두 장을 뒤집어 같은 그림이면 남겨 줘.</pre>
+    <span class="tag">STEP 1 말하기 · 이 요청문 하나로 시작한 게임이 PART 2의 짝맞추기입니다</span>
+    <pre id="p1">초등학생이 쉬는 시간에 할 카드 짝맞추기 게임을 만들어 줘.
+- 4×4 칸에 그림 카드 8쌍을 섞어서 뒤집어 놓아.
+- 시작하면 3초 동안 카드를 모두 보여 준 뒤 다시 뒤집어.
+- 두 장을 뒤집어 같은 그림이면 남기고, 다르면 1초 뒤에 다시 뒤집어.
+- 연속으로 맞히면 콤보 점수를 주고, 다 맞히면 걸린 시간을 보여 줘.
+- 옆 친구와 번갈아 하는 2인 대전도 넣어 줘. 맞히면 한 번 더 할 수 있어.
+화면은 밝은 네온 아케이드 느낌으로, 태블릿에서 손가락으로 누르기 쉽게 해 줘.</pre>
     <button type="button" data-copy="p1">복사</button>
+  </div>
+  <div class="prompt">
+    <span class="tag">STEP 3 고치기 · 바꿀 것 하나, 그대로 둘 것을 함께</span>
+    <pre id="p1b">카드 그림과 규칙은 그대로 두고, 짝을 맞혔을 때만 카드가 반짝이며 튀어 오르게 해 줘.</pre>
+    <button type="button" data-copy="p1b">복사</button>
   </div>
 </section>
 
@@ -344,7 +355,7 @@ footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);bor
       </ol>
 
       <div class="boxes">
-        <div class="box check"><h5>함께 생각해 볼 질문</h5><ul><li>이 게임에서 '규칙'은 무엇이었나요? 말로 설명해 보세요.</li><li>PART 1의 "그림 네 쌍을 섞어 줘"와 무엇이 같고 무엇이 더해졌나요?</li><li>우리 반 학생이 만든다면 카드에 무엇을 넣을까요?</li></ul></div>
+        <div class="box check"><h5>함께 생각해 볼 질문</h5><ul><li>이 게임에서 '규칙'은 무엇이었나요? 말로 설명해 보세요.</li><li>PART 1의 요청문에 적은 규칙이 게임에서 어떻게 보였나요?</li><li>우리 반 학생이 만든다면 카드에 무엇을 넣을까요?</li></ul></div>
         <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>수업에서도 먼저 완성된 예시를 해 보게 하면, 학생이 만들고 싶은 것을 말로 설명하기 쉬워집니다.</li><li>'커스텀 학습 덱'으로 낱말과 뜻을 직접 넣으면 짝맞추기가 바로 복습 활동이 됩니다.</li><li>다음 PART에서는 이런 앱을 학생이 캔바 AI로 직접 만드는 길을 봅니다.</li></ul></div>
       </div>
     </div>
