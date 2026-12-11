@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>말로 짓는 교실 · 바이브코딩과 캔바 AI | 무무아카데미</title>
+<style>
+@font-face{font-family:"Pretendard";font-weight:400;src:url("글꼴/Pretendard-Regular.otf") format("opentype");font-display:swap}
+@font-face{font-family:"Pretendard";font-weight:700;src:url("글꼴/Pretendard-Bold.otf") format("opentype");font-display:swap}
+
+:root{
+  --paper:#fce2ba;
+  --paper-2:#f8d9aa;
+  --card:#fff6e6;
+  --navy:#1f3157;
+  --navy-2:#3d4f73;
+  --orange:#e0752f;
+  --line:#e9c793;
+  --head:60px;
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-snap-type:y proximity;scroll-padding-top:var(--head)}
+body{background:var(--paper);color:var(--navy);font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;
+  font-size:18px;line-height:1.7;word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+
+/* 머리띠 */
+.top{position:fixed;inset:0 0 auto;height:var(--head);z-index:20;display:flex;align-items:center;gap:32px;
+  padding:0 clamp(16px,4vw,48px);background:rgba(252,226,186,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top b{font-size:17px;letter-spacing:-.01em}
+.top nav{display:flex;gap:4px;margin-left:auto}
+.top nav a{text-decoration:none;font-size:15px;font-weight:700;padding:6px 14px;border-radius:99px;color:var(--navy-2)}
+.top nav a:hover,.top nav a.on{background:var(--navy);color:var(--paper)}
+.top nav a.off{opacity:.45;pointer-events:none}
+
+/* 표지 */
+.hero{min-height:100svh;display:grid;align-content:center;padding:calc(var(--head) + 6vh) clamp(20px,8vw,120px) 8vh;scroll-snap-align:start}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:.16em;color:var(--orange);text-transform:uppercase}
+.hero h1{font-size:clamp(48px,9vw,132px);line-height:1.05;letter-spacing:-.04em;margin:.25em 0 .35em}
+.hero p{font-size:clamp(18px,2vw,26px);color:var(--navy-2);max-width:30em}
+.parts{display:flex;flex-wrap:wrap;gap:12px;margin-top:48px}
+.parts a{display:flex;gap:14px;align-items:baseline;text-decoration:none;padding:16px 22px;border:2px solid var(--navy);border-radius:16px;min-width:220px;transition:transform .2s,background .2s}
+.parts a:hover{background:var(--navy);color:var(--paper);transform:translateY(-3px)}
+.parts a span{font-size:13px;font-weight:700;letter-spacing:.1em;color:var(--orange)}
+.parts a strong{font-size:20px}
+.parts a.off{border-style:dashed;opacity:.5;pointer-events:none}
+
+/* PART 머리 */
+.part-head{padding:18vh clamp(20px,8vw,120px) 10vh;scroll-snap-align:start}
+.part-head h2{font-size:clamp(40px,6vw,88px);line-height:1.1;letter-spacing:-.035em;margin:.2em 0 .25em}
+.part-head .en{font-size:16px;font-weight:700;letter-spacing:.2em;color:var(--navy-2)}
+.part-head p{font-size:clamp(18px,1.8vw,24px);color:var(--navy-2);max-width:32em;margin-top:24px}
+
+/* 장면 — 화면 높이 한 칸에 16:9 무대 */
+.scene{height:calc(100svh - var(--head));margin-top:0;display:grid;place-items:center;scroll-snap-align:start;overflow:hidden}
+/* 16:9보다 넓은 화면: 그림이 화면을 꽉 채우고 위아래만 살짝 잘림 */
+.stage{position:relative;width:100vw;height:100%;container-type:inline-size}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%;
+  opacity:0;transform:scale(1.06);transition:opacity 1.1s ease,transform 2.4s cubic-bezier(.2,.7,.2,1)}
+/* 16:10보다 좁은 화면(4:3 프로젝터 등): 16:9 무대를 통째로 보여 줌 */
+@media (max-aspect-ratio:16/10){
+  .stage{width:min(100vw,calc((100svh - var(--head)) * 16 / 9));height:auto;aspect-ratio:16/9}
+}
+.copy{position:absolute;left:6cqw;top:50%;transform:translateY(-50%);width:30cqw}
+.copy.low{top:auto;bottom:7cqw;transform:none}
+.copy .no{font-size:1.3cqw;font-weight:700;letter-spacing:.18em;color:var(--orange)}
+.copy h3{font-size:5cqw;line-height:1.12;letter-spacing:-.045em;margin:.35em 0 .45em}
+.copy p{font-size:1.7cqw;line-height:1.6;color:var(--navy-2);max-width:26cqw}
+.copy>*{opacity:0;transform:translateY(2.2cqw);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.scene.in img{opacity:1;transform:none}
+.scene.in .copy>*{opacity:1;transform:none}
+.scene.in .copy>:nth-child(1){transition-delay:.25s}
+.scene.in .copy>:nth-child(2){transition-delay:.45s}
+.scene.in .copy>:nth-child(3){transition-delay:.7s}
+/* 말한 문장이 앱이 되는 장면: 강조 문장 */
+.say{display:inline-block;background:var(--card);border:.18cqw solid var(--navy);border-radius:1.4cqw;padding:.5em .8em;font-weight:700;color:var(--navy);margin-top:.9em;box-shadow:.35cqw .35cqw 0 var(--navy)}
+
+/* 정리 카드 */
+.wrap{padding:16vh clamp(20px,8vw,120px) 14vh;scroll-snap-align:start}
+.wrap h3{font-size:clamp(32px,4.4vw,64px);letter-spacing:-.035em;line-height:1.15}
+.wrap .lead{font-size:clamp(18px,1.8vw,24px);color:var(--navy-2);margin:16px 0 48px;max-width:34em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:s}
+.step{background:var(--card);border:2px solid var(--navy);border-radius:22px;padding:32px 30px 34px;box-shadow:6px 6px 0 var(--navy)}
+.step .n{font-size:15px;font-weight:700;letter-spacing:.14em;color:var(--orange)}
+.step h4{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.03em;margin:8px 0 10px}
+.step p{font-size:18px;color:var(--navy-2)}
+
+/* 복사용 요청문 */
+.prompt{margin-top:56px;background:var(--navy);color:var(--paper);border-radius:22px;padding:28px 32px;display:grid;grid-template-columns:1fr auto;gap:8px 24px;align-items:start}
+.prompt .tag{grid-column:1/-1;font-size:14px;font-weight:700;letter-spacing:.14em;color:#f5a46a}
+.prompt pre{font:inherit;font-size:clamp(20px,2vw,28px);font-weight:700;line-height:1.55;white-space:pre-wrap}
+.prompt button{font:inherit;font-size:16px;font-weight:700;border:0;border-radius:99px;padding:10px 20px;background:var(--orange);color:#fff;cursor:pointer}
+.prompt button:active{transform:translateY(1px)}
+
+/* ───── PART 3 교재 부품 ───── */
+.unit{padding:12vh clamp(20px,8vw,120px) 6vh;scroll-snap-align:start}
+.unit>.eyebrow{display:block}
+.unit h2{font-size:clamp(34px,4.6vw,68px);letter-spacing:-.035em;line-height:1.15;margin:.2em 0 .1em}
+.unit .en{font-size:15px;font-weight:700;letter-spacing:.2em;color:var(--navy-2)}
+.unit .lead{font-size:clamp(18px,1.7vw,23px);color:var(--navy-2);max-width:36em;margin:20px 0 40px}
+.unit h3.sub{font-size:clamp(24px,2.4vw,34px);letter-spacing:-.03em;margin:56px 0 18px;display:flex;gap:14px;align-items:baseline}
+.unit h3.sub span{font-size:15px;color:var(--orange);letter-spacing:.12em}
+
+/* 따라 하기 단계 */
+.how{display:grid;gap:14px;counter-reset:h;list-style:none;padding:0;max-width:62em}
+.how li{counter-increment:h;display:grid;grid-template-columns:56px 1fr;gap:16px;align-items:start;background:var(--card);border:2px solid var(--navy);border-radius:18px;padding:18px 22px}
+.how li::before{content:counter(h);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--navy);color:var(--paper);font-weight:700;font-size:20px}
+.how b{display:block;font-size:20px;margin-bottom:2px}
+.path{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:15px;font-weight:700}
+.path i{font-style:normal;background:#fff;border:1.5px solid var(--navy);border-radius:8px;padding:3px 10px}
+.path i+i::before{content:"→";margin:0 8px 0 -2px;color:var(--orange)}
+.path i{position:relative}
+
+/* 기능 카드 */
+.feats{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.feat{background:var(--card);border:2px solid var(--navy);border-radius:18px;padding:22px 22px 24px}
+.feat .k{font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--orange)}
+.feat h4{font-size:23px;letter-spacing:-.02em;margin:6px 0 6px}
+.feat p{font-size:16.5px;color:var(--navy-2);line-height:1.6}
+.feat .for{margin-top:10px;font-size:14.5px;font-weight:700;color:var(--navy)}
+
+/* 수업 예시 */
+.lesson{background:var(--card);border:2px solid var(--navy);border-radius:26px;box-shadow:8px 8px 0 var(--navy);margin:0 0 72px;overflow:hidden}
+.lesson header{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:24px 32px;background:var(--navy);color:var(--paper)}
+.lesson header .no{font-size:15px;font-weight:700;letter-spacing:.14em;color:#f5a46a}
+.lesson header h4{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.03em;line-height:1.2;flex:1 1 20em}
+.badge{display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:4px 12px;background:var(--orange);color:#fff}
+.lesson .body{padding:28px 32px 34px;display:grid;gap:28px}
+.std{font-size:15.5px;color:var(--navy-2);border-left:4px solid var(--orange);padding:4px 0 4px 14px}
+.std b{color:var(--navy)}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.shot{border-radius:16px;overflow:hidden;border:2px solid var(--navy);background:#fff}
+.shot.empty{aspect-ratio:16/10;display:grid;place-items:center;text-align:center;border-style:dashed;background:repeating-linear-gradient(135deg,#fff6e6 0 14px,#fbecd3 14px 28px);color:var(--navy-2);font-weight:700;padding:20px}
+.shot figcaption{font-size:14px;padding:8px 12px;border-top:1.5px solid var(--navy);background:var(--card)}
+.lesson .how li{background:#fff}
+.mini{font-size:15px;font-weight:700;letter-spacing:.12em;color:var(--orange);margin-bottom:10px;display:block}
+.prompt.small{margin-top:0}
+.prompt.small pre{font-size:clamp(17px,1.5vw,21px);font-weight:500}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.box{border-radius:18px;padding:20px 22px;border:2px solid var(--navy)}
+.box h5{font-size:17px;margin-bottom:8px}
+.box ul{padding-left:1.1em;font-size:16.5px;color:var(--navy-2)}
+.box.check{background:#fff}
+.box.tip{background:#ffe8cc;border-color:var(--orange)}
+.box.tip h5{color:#b5521a}
+.warn{background:#fff;border:2px dashed var(--orange);border-radius:18px;padding:18px 22px;font-size:16.5px;color:var(--navy-2);max-width:62em;margin-top:18px}
+.warn b{color:#b5521a}
+.src{font-size:13.5px;color:var(--navy-2);margin-top:6px}
+.src a{color:var(--navy-2)}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.idea{background:#fff;border:1.5px solid var(--navy);border-radius:14px;padding:14px 16px;font-size:15.5px}
+.idea b{display:block;font-size:17px;margin-bottom:2px}
+.idea small{display:block;color:var(--navy-2);font-size:13px;margin-top:4px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.app{background:#fff;border:2px solid var(--navy);border-radius:18px;padding:18px 20px;display:grid;gap:10px;align-content:start}
+.app h5{font-size:20px;letter-spacing:-.02em}
+.app p{font-size:15.5px;color:var(--navy-2)}
+.app .prompt{padding:16px 18px;border-radius:14px;margin:0;grid-template-columns:1fr}
+.app .prompt pre{font-size:15.5px;font-weight:500}
+.app .prompt button{justify-self:start;font-size:14px;padding:7px 14px}
+.finale{margin:40px 0 0;padding:40px;border-radius:26px;background:var(--navy);color:var(--paper)}
+.finale h3{font-size:clamp(28px,3.4vw,48px);letter-spacing:-.03em;line-height:1.2}
+.finale ol{margin-top:20px;padding-left:1.2em;font-size:clamp(17px,1.5vw,21px);display:grid;gap:6px}
+
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.meta span{background:#fff;border:1.5px solid var(--navy);border-radius:99px;padding:5px 14px;font-size:15px;font-weight:700}
+.meta span b{color:var(--orange);margin-right:8px}
+.shot img{display:block;width:100%;height:auto}
+.notes{padding-left:1.1em;font-size:16.5px;color:var(--navy-2);display:grid;gap:10px}
+.notes b{color:var(--navy)}
+.chain{display:grid;gap:22px}
+.turn{display:grid;grid-template-columns:150px 1fr;gap:10px 20px;align-items:start}
+.turn .step{background:var(--orange);color:#fff;border-radius:16px;padding:14px 16px;font-weight:700;font-size:15px;line-height:1.35}
+.turn .step b{display:block;font-size:22px;margin-bottom:2px}
+.turn .prompt{margin:0}
+.after{grid-column:2;font-size:16px;color:var(--navy-2);padding-left:4px}
+.after b{color:var(--navy)}
+@media (max-width:900px){.turn{grid-template-columns:1fr}.after{grid-column:1}}
+.shot video{display:block;width:100%;height:auto;background:#000}
+.frames{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.frames figure{border:2px solid var(--navy);border-radius:14px;overflow:hidden;background:#fff}
+.frames img{display:block;width:100%}
+.frames.four{grid-template-columns:repeat(4,1fr)}
+.frames figcaption{font-size:15px;font-weight:700;padding:8px 12px;border-top:1.5px solid var(--navy)}
+.std:empty,.ideas:empty{display:none}
+
+/* 준비 중 PART */
+.go{display:inline-block;margin:4px 0 22px;background:var(--orange);color:#fff;font-weight:700;font-size:18px;text-decoration:none;padding:12px 22px;border-radius:14px;border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy)}
+.go:hover{transform:translateY(-2px)}
+.later{padding:10vh clamp(20px,8vw,120px);border-top:1px solid var(--line);color:var(--navy-2)}
+.later h2{font-size:clamp(28px,3.2vw,44px);letter-spacing:-.03em;color:var(--navy)}
+footer{padding:48px clamp(20px,8vw,120px);font-size:14px;color:var(--navy-2);border-top:1px solid var(--line)}
+
+.toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,20px);background:var(--navy);color:var(--paper);padding:12px 22px;border-radius:99px;font-weight:700;opacity:0;transition:.3s;pointer-events:none;z-index:30}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:760px){
+  .top nav a{padding:6px 10px;font-size:14px}
+  .scene{height:auto;padding:40px 0}
+  .stage{width:100vw}
+  .copy{position:static;transform:none;width:auto;padding:24px 20px 0}
+  .copy h3{font-size:34px}.copy p{font-size:18px}.copy .no{font-size:13px}
+  .stage{aspect-ratio:auto;display:flex;flex-direction:column-reverse}
+  .stage img{position:static;aspect-ratio:16/9;object-position:85% 50%}
+  .say{border-width:2px;border-radius:12px;box-shadow:3px 3px 0 var(--navy)}
+  .steps{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .stage img,.copy>*{transition:none;opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <b>무무아카데미</b>
+  <nav>
+    <a href="#vibe">바이브코딩</a>
+    <a href="#ice">아이스브레이킹</a>
+    <a href="#canva">캔바 AI</a>
+    <a href="#c-lessons">수업 예시</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <span class="eyebrow">Vibe coding · Canva AI · 교원 연수</span>
+  <h1>말로 짓는 교실</h1>
+  <p>도구가 바뀌면 만들 수 있는 것이 바뀝니다. 이제는 말 한마디로 앱을 짓고, 아이들과 캔바 AI로 직접 만들어 봅니다.</p>
+  <div class="parts">
+    <a href="#vibe"><span>PART 1</span><strong>바이브코딩</strong></a>
+    <a href="#ice"><span>PART 2</span><strong>아이스브레이킹</strong></a>
+    <a href="#canva"><span>PART 3</span><strong>캔바로 AI 쓰기</strong></a>
+  </div>
+</section>
+
+<!-- PART 1 -->
+<section class="part-head" id="vibe">
+  <span class="eyebrow">PART 1</span>
+  <h2>바이브코딩이란?</h2>
+  <span class="en">VIBE CODING</span>
+  <p>사람은 늘 도구를 바꾸며 더 큰 것을 지어 왔습니다. 아래로 내리며 다섯 장면을 따라가 보세요.</p>
+</section>
+
+<section class="scene">
+  <div class="stage">
+    <img src="01_바이브코딩설명/그림/01_뗀석기.webp" alt="손바닥 위에 놓인 뗀석기와 떨어지는 돌 조각">
+    <div class="copy">
+      <span class="no">01 · 손에 쥔 도구</span>
+      <h3>처음엔<br>돌 하나</h3>
+      <p>깨고 다듬은 돌로 자르고, 긁고, 만들기 시작했습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="stage">
+    <img src="01_바이브코딩설명/그림/02_두손_오두막.webp" alt="두 손 위에 놓인 작은 통나무 오두막">
+    <div class="copy">
+      <span class="no">02 · 두 손</span>
+      <h3>두 손으로<br>오두막을</h3>
+      <p>직접 깎고 쌓아 작은 집 한 채를 짓습니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="stage">
+    <img src="01_바이브코딩설명/그림/03_굴착기_불도저.webp" alt="굴착기와 불도저가 넓은 집터를 고르는 모습">
+    <div class="copy">
+      <span class="no">03 · 장비</span>
+      <h3>장비로<br>더 큰 집을</h3>
+      <p>굴착기와 불도저가 손으로는 오래 걸릴 땅을 고릅니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="stage">
+    <img src="01_바이브코딩설명/그림/04_빌딩.webp" alt="크레인이 위층을 올리며 층층이 지어지는 빌딩">
+    <div class="copy">
+      <span class="no">04 · 기술</span>
+      <h3>층층이<br>빌딩까지</h3>
+      <p>도구가 바뀌면 지을 수 있는 것의 크기가 바뀝니다.</p>
+    </div>
+  </div>
+</section>
+
+<section class="scene">
+  <div class="stage">
+    <img src="01_바이브코딩설명/그림/05_말이_앱으로.webp" alt="말풍선에서 나온 빛이 태블릿 속 카드 짝 맞추기 게임이 되는 모습">
+    <div class="copy low">
+      <span class="no">05 · 말</span>
+      <h3>이제는<br>말로 앱을</h3>
+      <p>원하는 것을 설명하면 AI가 코드를 씁니다.<br><span class="say">그림 네 쌍을 섞어 줘.</span></p>
+    </div>
+  </div>
+</section>
+
+<section class="wrap">
+  <span class="eyebrow">정리</span>
+  <h3>바이브코딩은 세 걸음입니다</h3>
+  <p class="lead">코드를 외우지 않아도 됩니다. 무엇을 만들지 분명히 말하고, 직접 써 보고, 한 번에 한 가지씩 고칩니다.</p>
+  <div class="steps">
+    <div class="step"><span class="n">STEP 1</span><h4>말하기</h4><p>만들고 싶은 것과 규칙을 문장으로 설명합니다.</p></div>
+    <div class="step"><span class="n">STEP 2</span><h4>써 보기</h4><p>AI가 만든 화면을 직접 눌러 보고 의도대로 움직이는지 확인합니다.</p></div>
+    <div class="step"><span class="n">STEP 3</span><h4>고치기</h4><p>바꿀 부분 하나와 그대로 둘 부분을 함께 말합니다.</p></div>
+  </div>
+  <div class="prompt">
+    <span class="tag">첫 요청 예시 · 무무메모리카드</span>
+    <pre id="p1">그림 네 쌍을 섞어 줘.
+두 장을 뒤집어 같은 그림이면 남겨 줘.</pre>
+    <button type="button" data-copy="p1">복사</button>
+  </div>
+</section>
+
+<!-- PART 2 -->
+<section class="part-head" id="ice">
+  <span class="eyebrow">PART 2</span>
+  <h2>아이스브레이킹</h2>
+  <span class="en">PLAY FIRST</span>
+  <p>방금 본 '말로 만든 앱'을 직접 해 봅니다. 무무 게임존은 바이브코딩으로 만든 두뇌 게임 모음입니다.</p>
+</section>
+
+<section class="unit">
+  <article class="lesson" id="l-ice">
+    <header><span class="no">아이스브레이킹 · 10분</span><h4>옆 선생님과 메모리얼 짝맞추기 한 판</h4><span class="badge">무무 게임존</span></header>
+    <div class="body">
+      <div class="meta"><span><b>시간</b>10분</span><span><b>준비</b>노트북이나 태블릿, 2인 1조</span><span><b>주소</b>mumumemorycard.vercel.app</span></div>
+      <p><a class="go" href="https://mumumemorycard.vercel.app/" target="_blank" rel="noopener">무무 게임존 열기 →</a></p>
+      <div class="two">
+        <figure class="shot"><img src="02_아이스브레이킹/게임존_첫화면.jpg" alt="무무 게임존 첫 화면. 매지컬 마방진, 메모리얼 짝맞추기, 스피드 1~25, 패턴 메모리 네 게임 카드"><figcaption>무무 게임존 첫 화면 · 게임 네 가지와 오늘의 챌린지</figcaption></figure>
+        <figure class="shot"><img src="02_아이스브레이킹/짝맞추기_화면.jpg" alt="메모리얼 짝맞추기 4×4 게임판. 왼쪽에 게임 모드와 그리드 크기, 오른쪽에 플레이 가이드"><figcaption>메모리얼 짝맞추기 · 3초 미리보기 뒤 시작</figcaption></figure>
+      </div>
+
+      <span class="mini">진행 순서</span>
+      <ol class="how">
+        <li><div><b>접속하기</b>주소를 열고 두 번째 카드 '메모리얼 짝맞추기'를 누릅니다.<div class="path"><i>무무 게임존</i><i>메모리얼 짝맞추기 →</i></div></div></li>
+        <li><div><b>혼자 한 판</b>4×4 8쌍으로 시작합니다. 처음 3초 동안 카드를 외우고, 연속으로 맞히면 콤보 점수가 붙습니다.<div class="path"><i>게임 모드: 자유</i><i>4×4 8쌍</i></div></div></li>
+        <li><div><b>옆 선생님과 2인 대전</b>번갈아 뒤집고, 짝을 맞히면 한 번 더 뒤집을 수 있습니다.<div class="path"><i>2인 대전</i><i>새 게임</i></div></div></li>
+        <li><div><b>이야기 나누기</b>한 판이 끝나면 아래 질문으로 PART 3을 엽니다.</div></li>
+      </ol>
+
+      <div class="boxes">
+        <div class="box check"><h5>함께 생각해 볼 질문</h5><ul><li>이 게임에서 '규칙'은 무엇이었나요? 말로 설명해 보세요.</li><li>PART 1의 "그림 네 쌍을 섞어 줘"와 무엇이 같고 무엇이 더해졌나요?</li><li>우리 반 학생이 만든다면 카드에 무엇을 넣을까요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>수업에서도 먼저 완성된 예시를 해 보게 하면, 학생이 만들고 싶은 것을 말로 설명하기 쉬워집니다.</li><li>'커스텀 학습 덱'으로 낱말과 뜻을 직접 넣으면 짝맞추기가 바로 복습 활동이 됩니다.</li><li>다음 PART에서는 이런 앱을 학생이 캔바 AI로 직접 만드는 길을 봅니다.</li></ul></div>
+      </div>
+    </div>
+  </article>
+</section>
+<!-- PART 3 -->
+<section class="part-head" id="canva">
+  <span class="eyebrow">PART 3</span>
+  <h2>캔바로 AI 쓰기</h2>
+  <span class="en">CANVA AI IN CLASS</span>
+  <p>계정을 준비하고, 캔바 AI로 무엇을 할 수 있는지 살펴본 뒤, 수업 예시 다섯 가지를 직접 만들어 봅니다.</p>
+</section>
+
+<section class="unit" id="c-account">
+  <span class="eyebrow">3-1</span>
+  <h2>교사 인증과 학생 권한</h2>
+  <span class="en">VERIFY · INVITE · ALLOW AI</span>
+  <p class="lead">교사 인증을 받으면 학교 팀이 생기고, 인증한 교사가 그 팀의 관리자가 됩니다. 학생을 초대하고 학생에게 필요한 AI 기능을 켜 주는 것까지 여기서 끝냅니다.</p>
+
+  <h3 class="sub"><span>STEP A</span>교육용 교사 인증받기</h3>
+  <ol class="how">
+    <li><div><b>교사 가입 페이지 열기</b>개인 계정으로 로그인한 뒤 교육용 교사 가입 페이지에서 시작합니다.<div class="path"><i>canva.com/edu-signup</i><i>교사 선택</i><i>학교 유형 선택</i></div></div></li>
+    <li><div><b>학교 정보 입력</b>이름, 국가, 학교 이름과 주소, 학교 누리집 주소를 적습니다.</div></li>
+    <li><div><b>증빙 한 가지 올리기</b>한국 교사는 교원자격증 사본 한 장이면 됩니다. 이름이 보이게 찍거나 스캔해 올립니다.</div></li>
+    <li><div><b>승인 기다리기</b>심사는 보통 48시간 안에 끝납니다. 승인되면 학교 팀이 자동으로 만들어지고 내가 그 팀의 관리자가 됩니다. 3년마다 다시 인증합니다.</div></li>
+  </ol>
+
+  <h3 class="sub"><span>STEP B</span>학급 만들고 학생 초대하기</h3>
+  <ol class="how">
+    <li><div><b>학급 만들기</b><div class="path"><i>홈</i><i>클래스룸</i><i>학급 만들기</i></div></div></li>
+    <li><div><b>초대 방법 고르기</b>이메일이 없는 학생은 코드가 편합니다. 코드는 4시간마다 바뀌고 전체 화면으로 띄울 수 있습니다.<div class="path"><i>설정</i><i>학급</i><i>팀원 추가</i><i>코드로</i></div><div class="path"><i>설정</i><i>팀원</i><i>팀원 초대</i><i>링크 · 이메일 · Google 클래스룸</i></div></div></li>
+    <li><div><b>들어왔는지 확인</b>링크나 코드로 들어온 사람은 처음에 '학생' 역할입니다. 팀원 목록에서 학생 수를 확인합니다.</div></li>
+  </ol>
+  <div class="warn"><b>만 13세 미만</b> · 초대 전에 학교 절차에 따라 보호자 동의를 받습니다.</div>
+
+  <h3 class="sub"><span>STEP C</span>학생이 캔바 AI를 쓰게 하기</h3>
+  <p class="lead" style="margin:0 0 20px">학생 계정에 처음부터 켜져 있는 AI는 Magic Media, Dream Lab, Magic Insights 세 가지뿐입니다. Canva AI와 Canva 코드는 따로 켜 줘야 합니다.</p>
+  <div class="boxes">
+    <div class="box check">
+      <h5>방법 1 · 학생 역할 그대로 AI 켜기 (권장)</h5>
+      <ul><li>내가 인증해서 만든 팀이면 내가 관리자라 바로 켤 수 있습니다.</li><li>기능마다 학생에게 열지 정합니다. Canva AI, Canva 코드, 이미지로 동영상 생성 등.</li></ul>
+      <div class="path"><i>설정</i><i>제어 및 권한</i><i>권한</i><i>Magic and AI</i></div>
+    </div>
+    <div class="box tip">
+      <h5>방법 2 · 학생을 교사 역할로 올리기</h5>
+      <ul><li>팀원 목록에서 학생 옆 '팀 역할'을 교사로 바꿉니다.</li><li>교사 역할은 AI 설정과 상관없이 모든 기능을 씁니다. 대신 학생 보호 장치도 함께 풀립니다.</li></ul>
+      <div class="path"><i>설정</i><i>팀원</i><i>팀 역할</i><i>교사</i></div>
+    </div>
+  </div>
+  <div class="warn"><b>방법 2를 쓰기 전에</b> · 캔바 교육용 약관은 '교사'를 학생을 가르치는 사람으로, 학생은 교사가 초대하고 감독하는 사람으로 정해 두었습니다. 방법 1로 충분한지 먼저 확인하고, 방법 2는 수업 시간에만 쓰고 끝나면 학생으로 되돌리세요. 학교(아이모두) 계정 팀은 학교 관리자가 정한 설정을 따르므로 학급 교사가 바꿀 수 없을 수 있습니다.</div>
+  <p class="src">근거 · <a href="https://www.canva.com/ko_kr/help/about-canva-for-education/" target="_blank" rel="noopener">교육용 인증</a> · <a href="https://www.canva.com/ko_kr/help/invite-teachers-and-students/" target="_blank" rel="noopener">교사·학생 초대</a> · <a href="https://www.canva.com/help/manage-members/" target="_blank" rel="noopener">역할 관리</a> · <a href="https://www.canva.com/ko_kr/help/magic-features-admin-controls/" target="_blank" rel="noopener">AI 기능 권한</a> · <a href="https://www.canva.com/policies/edu-additional-terms/" target="_blank" rel="noopener">교육용 약관</a> (2026. 12. 11. 확인)</p>
+</section>
+
+<section class="unit" id="c-features">
+  <span class="eyebrow">3-2</span>
+  <h2>캔바 AI로 할 수 있는 일</h2>
+  <span class="en">WHAT CANVA AI CAN DO</span>
+  <p class="lead">대화창 하나에서 시작해 그림, 영상, 앱까지 만듭니다. 만든 것은 모두 편집기에서 직접 고칠 수 있습니다.</p>
+  <div class="feats">
+    <div class="feat"><span class="k">대화로 만들기</span><h4>Canva AI</h4><p>원하는 것을 말하면 디자인을 만들고, 이어서 말하면 고쳐 줍니다. 여러 쪽을 한꺼번에 바꾸는 것도 됩니다.</p><p class="for">브로슈어 · 그림책 · 발표자료</p></div>
+    <div class="feat"><span class="k">그림 만들기</span><h4>Dream Lab</h4><p>글로 그림을 만듭니다. 참고 그림을 최대 12장까지 붙여 그림체나 인물을 맞출 수 있습니다.</p><p class="for">그림책 삽화 · 포스터 그림</p></div>
+    <div class="feat"><span class="k">영상 만들기</span><h4>영상 클립 · 이미지로 동영상</h4><p>글로 짧은 영상을 만들거나 그림 한 장을 움직이게 합니다. 클립 하나는 소리 있으면 8초, 없으면 6초입니다.</p><p class="for">캠페인 영상 · 움직이는 그림책</p></div>
+    <div class="feat"><span class="k">앱 만들기</span><h4>Canva 코드</h4><p>말로 퀴즈, 계산기, 게임 같은 움직이는 앱을 만듭니다. 고칠 때마다 버전이 저장되고 웹사이트로 게시할 수 있습니다.</p><p class="for">그래프 앱 · 타이머 · 미니게임</p></div>
+    <div class="feat"><span class="k">자료 정리</span><h4>AI 차트</h4><p>표나 CSV 자료로 차트를 만듭니다.</p><p class="for">조사 결과 인포그래픽</p></div>
+    <div class="feat"><span class="k">수업 활동</span><h4>Magic Activities</h4><p>주제를 넣으면 고칠 수 있는 수업 활동을 만들어 줍니다.</p><p class="for">활동지 · 짝짓기 활동</p></div>
+    <div class="feat"><span class="k">글 · 번역</span><h4>Magic Write · 번역</h4><p>글을 쓰고 다듬거나 디자인을 다른 언어로 옮깁니다. 이 둘은 월 AI 사용량에서 빠지지 않습니다.</p><p class="for">안내문 · 다문화 가정 안내</p></div>
+    <div class="feat"><span class="k">사진 손보기</span><h4>Magic Edit · Grab · Expand</h4><p>사진 일부를 바꾸고, 대상을 떼어 옮기고, 바깥을 이어 그립니다.</p><p class="for">브로슈어 사진 다듬기</p></div>
+  </div>
+  <div class="boxes" style="margin-top:24px">
+    <div class="box check"><h5>학생 계정에서는</h5><ul><li>처음부터 켜진 것은 Magic Media, Dream Lab, Magic Insights입니다.</li><li>Canva AI, Canva 코드, 이미지로 동영상 생성 등은 3-1의 STEP C에서 켜 줍니다.</li></ul></div>
+    <div class="box tip"><h5>그래서 이렇게 쓰세요 · 월 AI 사용량</h5><ul><li>AI 기능은 한 달 사용량을 함께 씁니다. 다 써도 계속 쓸 수 있지만 요청마다 잠시 기다려야 합니다.</li><li>남은 양은 <b>설정 → 결제 → AI 사용량</b>에서 봅니다. 그림·영상을 새로 뽑기보다 고칠 곳만 말하면 아낄 수 있습니다.</li></ul></div>
+  </div>
+  <div class="warn"><b>새 소식</b> · 캔바는 12월 9일 새 AI 도우미 'Cora'를 발표했습니다. 교육용 계정에는 아직 열리지 않아 지금은 'Canva AI' 화면이 보입니다.</div>
+  <p class="src">근거 · <a href="https://www.canva.com/help/ai-access/" target="_blank" rel="noopener">AI 사용량</a> · <a href="https://www.canva.com/help/canva-code/" target="_blank" rel="noopener">Canva 코드</a> · <a href="https://www.canva.com/help/video-clip/" target="_blank" rel="noopener">영상 클립</a> · <a href="https://www.canva.com/newsroom/news/canva-craft-image-references/" target="_blank" rel="noopener">참고 그림</a> · <a href="https://www.canva.com/newsroom/news/cora-ai-creative-partner/" target="_blank" rel="noopener">Cora 발표</a> (2026. 12. 11. 확인)</p>
+</section>
+
+<section class="unit" id="c-lessons">
+  <span class="eyebrow">3-3</span>
+  <h2>수업에서 이렇게 씁니다</h2>
+  <span class="en">FIVE CLASSROOM EXAMPLES</span>
+  <p class="lead">교과 시간에 학생이 직접 만드는 결과물 네 가지와, 선생님이 수업 전에 만드는 발표 자료 한 가지입니다. 학생은 내용을 정하고, 캔바 AI는 모양을 만들고, 사람이 끝까지 확인합니다.</p>
+
+  <!-- 1 인포그래픽 -->
+  <article class="lesson" id="l-info">
+    <header><span class="no">예시 1 · 인포그래픽</span><h4>우리 고장 강진의 자랑거리 브로슈어</h4><span class="badge">사회</span></header>
+    <div class="body">
+      <p class="std"><b>4학년 사회</b> [4사06-01] 지역의 문화유산을 통해 문화유산의 의미와 유형을 알아보고, 문화유산의 가치를 탐색한다. · [4사09-02] 지역의 자연환경, 역사, 문화, 생산물 등을 알리려는 지역사회의 노력을 알고 관심을 갖는다.</p>
+      <div class="meta"><span><b>실습</b>15분</span><span><b>준비</b>우리 지역 자랑거리 3~4가지 메모</span><span><b>대화</b>2번</span><span><b>결과물</b>3단 접이 브로슈어</span></div>
+      <div class="two">
+        <figure class="shot"><img src="03_캔바실습/강진_브로슈어.png" alt="캔바 AI로 만든 강진 자랑거리 3단 브로슈어. 표지, 자랑거리 네 가지, 축제와 추천 코스 빈칸"><figcaption>캔바 AI로 실제로 만든 결과 (요청 1번 + 고치기 1번)</figcaption></figure>
+        <div>
+          <span class="mini">이렇게 나왔어요</span>
+          <ul class="notes">
+            <li><b>적어 준 사실만 썼어요.</b> 고려청자, 다산초당, 영랑생가, 강진만 생태공원과 가우도 설명은 요청문에 적은 그대로입니다.</li>
+            <li><b>모르는 것은 비워 뒀어요.</b> '왜 소중할까요?'를 지어내지 않고 빈칸으로 남겼습니다. 이 칸이 학생이 생각할 몫입니다.</li>
+            <li><b>사진은 자리만 있어요.</b> 학생이 직접 찍거나 쓸 수 있는 사진을 넣습니다.</li>
+            <li><b>빈 쪽이 하나 더 생겼어요.</b> 대화 2에서 "지워 줘"로 해결했습니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <span class="mini">따라 하기 · 캔바 AI와 대화 두 번</span>
+      <div class="chain">
+        <div class="turn">
+          <div class="step"><b>대화 1</b>처음 요청</div>
+          <div class="prompt small">
+            <span class="tag">Canva AI → 새로운 대화 · 강진 자리에 우리 지역을 넣으세요</span>
+            <pre id="pr-info">초등 4학년 사회 '우리 지역의 문화유산' 수업에서 학생들이 만드는 '우리 고장 강진의 자랑거리' 3단 접이 브로슈어를 만들어 줘.
+자랑거리는 아래 네 가지야. 항목마다 제목, 사진 자리, 두 줄 설명, '왜 소중할까요?' 한 줄을 넣어 줘.
+(1) 고려청자: 강진 대구면 일대는 9~14세기에 고려청자를 만들던 곳이고 고려청자박물관이 있어.
+(2) 다산초당: 정약용 선생이 강진 유배 시절 머물며 책을 쓴 곳이야.
+(3) 영랑생가: '모란이 피기까지는'을 쓴 시인 김영랑이 태어난 집이야.
+(4) 강진만 생태공원과 가우도: 갈대와 철새가 있는 갯벌 탐방로, 출렁다리로 이어진 섬이야.
+뒷면에는 강진청자축제(2~3월)와 강진만 춤추는 갈대축제(10~11월)를 소개하고 '우리 모둠 추천 코스' 빈칸을 둬.
+내가 적지 않은 사실, 숫자, 날짜는 지어내지 말고 필요하면 '조사 필요'라고 남겨 줘.
+글씨는 크고 쉽게, 색은 청자색과 갈대색으로 해 줘.</pre>
+            <button type="button" data-copy="pr-info">복사</button>
+          </div>
+          <p class="after"><b>약 1분 뒤</b> 오른쪽에 브로슈어가 나타납니다. 적어 준 내용과 다른 글이 있는지 먼저 읽어 봅니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 2</b>고치기</div>
+          <div class="prompt small">
+            <span class="tag">바꿀 것 + 그대로 둘 것을 함께</span>
+            <pre id="pr-info2">고쳐 줘. 비어 있는 첫 쪽은 지워 줘.
+그리고 '왜 소중할까요?' 칸의 '조사 필요'는 학생이 직접 쓸 수 있는 밑줄 빈칸으로 바꿔 줘.
+나머지 글, 그림, 색은 그대로 둬.</pre>
+            <button type="button" data-copy="pr-info2">복사</button>
+          </div>
+          <p class="after"><b>바뀐 곳만 바뀌었는지</b> 확인합니다. 마음에 안 들면 화면 왼쪽 위 되돌리기로 돌아갈 수 있어요.</p>
+        </div>
+      </div>
+
+      <span class="mini">AI 다음은 학생 손으로</span>
+      <ol class="how">
+        <li><div><b>편집기 열기</b><div class="path"><i>디자인 편집</i></div></div></li>
+        <li><div><b>사진 넣기</b>직접 찍었거나 이용이 허락된 사진을 사진 자리에 끌어다 놓습니다.<div class="path"><i>업로드</i><i>사진 끌어 놓기</i></div></div></li>
+        <li><div><b>'왜 소중할까요?' 채우기</b>모둠이 토의해서 자기 말로 한 줄씩 씁니다. 이 칸은 AI에게 맡기지 않습니다.</div></li>
+        <li><div><b>추천 코스 그리고 내보내기</b>모둠 추천 코스를 적고 PDF로 받아 인쇄하거나 학급에 나눕니다.<div class="path"><i>공유</i><i>다운로드</i><i>PDF 인쇄</i></div></div></li>
+      </ol>
+      <div class="boxes">
+        <div class="box check"><h5>확인할 것</h5><ul><li>장소 이름, 시대, 축제 시기가 조사 자료와 같은가요?</li><li>사진마다 찍은 사람이나 출처가 적혀 있나요?</li><li>'왜 소중할까요?'가 학생 자기 말로 채워졌나요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>요청문에 '지어내지 말고, 모르면 조사 필요'를 넣으면 AI가 빈칸을 남깁니다. 그 빈칸이 곧 학생 활동입니다.</li><li>성취기준 해설은 단순한 홍보나 자랑을 넘어 지역을 깊이 이해하라고 합니다. '왜 소중할까요?' 칸이 그 역할을 합니다.</li><li>고칠 때는 한 번에 하나씩, "그대로 둬"를 꼭 붙이세요.</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 2 동화책 -->
+  <article class="lesson" id="l-book">
+    <header><span class="no">예시 2 · 동화책</span><h4>실베스터 이야기, 그 뒷이야기 그림책</h4><span class="badge">국어</span></header>
+    <div class="body">
+      <p class="std"><b>4학년 2학기 국어 수록 『실베스터와 요술 조약돌』</b> [4국05-01] 인물과 이야기의 흐름을 중심으로 작품을 감상한다. 해설에 인물의 특성을 생각하며 이어질 이야기를 상상해 표현해 보는 활동이 나옵니다.</p>
+      <div class="meta"><span><b>실습</b>20분</span><span><b>준비</b>장면별로 나눈 뒷이야기</span><span><b>대화</b>3번</span><span><b>결과물</b>7쪽 그림책 PDF</span></div>
+      <div class="two">
+        <figure class="shot"><img src="03_캔바실습/실베스터_표지.png" alt="캔바 AI로 만든 그림책 「실베스터가 돌아온 날」 표지. 수채화로 그린 당나귀 세 마리가 언덕길에 서 있다"><figcaption>강사 예시 「실베스터가 돌아온 날」 · 캔바 AI 그림책</figcaption></figure>
+        <div>
+          <span class="mini">만들면서 생긴 일</span>
+          <ul class="notes">
+            <li><b>인물이 헷갈렸어요.</b> 당나귀 세 마리가 비슷해 보였습니다. 캔바 AI가 아빠를 조금 더 큰 체격, 단정한 갈기, 지팡이로 정리해 실베스터와 구분했습니다.</li>
+            <li><b>쪽마다 목도리가 달랐어요.</b> 어떤 쪽은 목도리를 하고 어떤 쪽은 안 했습니다. 문제 그림을 붙여서 통일해 달라고 하자 1~7쪽이 모두 고쳐졌습니다.</li>
+            <li><b>AI 한도 알림이 떴어요.</b> 월 한도의 90%를 썼다는 안내가 나왔습니다. 한도를 넘어도 계속 쓸 수 있지만 요청마다 기다려야 합니다.</li>
+          </ul>
+        </div>
+      </div>
+
+      <span class="mini">따라 하기 · 캔바 AI와 대화 세 번</span>
+      <div class="chain">
+        <div class="turn">
+          <div class="step"><b>대화 1</b>그림책 만들기</div>
+          <div class="prompt small">
+            <span class="tag">Canva AI → 새로운 대화 · 뒷이야기는 학생이 먼저 씁니다</span>
+            <pre id="pr-book">우리 모둠이 쓴 『실베스터와 요술 조약돌』 뒷이야기로 7쪽 그림책을 만들어 줘.
+쪽마다 그림 한 장과 우리가 쓴 문장을 그대로 넣어 줘. 문장은 고치지 마.
+그림체는 부드러운 수채화로 해 줘.
+[1쪽~7쪽으로 나눈 뒷이야기를 여기에 붙여 넣기]</pre>
+            <button type="button" data-copy="pr-book">복사</button>
+          </div>
+          <p class="after"><b>먼저 글을 확인합니다.</b> 학생이 쓴 문장이 바뀌었으면 "3쪽 문장을 우리가 쓴 대로 되돌려 줘"라고 합니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 2</b>인물 구분하기</div>
+          <div class="prompt small">
+            <span class="tag">비슷해 보이는 인물이 있을 때</span>
+            <pre id="pr-book2">등장인물이 서로 헷갈려. 실베스터, 엄마, 아빠의 생김새를 다르게 정해 줘.
+아빠는 조금 더 큰 체격, 단정한 갈기, 지팡이로 해 줘.
+정한 생김새를 모든 쪽에 똑같이 적용해 줘.</pre>
+            <button type="button" data-copy="pr-book2">복사</button>
+          </div>
+          <p class="after"><b>AI가 인물별 특징을 글로 정리해 줍니다.</b> 그 정리를 공책에 옮겨 두면 다음 고치기가 쉬워요.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 3</b>그림 붙여 고치기</div>
+          <div class="prompt small">
+            <span class="tag">입력창 왼쪽 + 로 문제 그림을 붙이고</span>
+            <pre id="pr-book3">그림들이 목도리를 한 것과 하지 않은 것이 섞여 있어요. 이를 통일해 주세요.</pre>
+            <button type="button" data-copy="pr-book3">복사</button>
+          </div>
+          <p class="after"><b>말로만 하는 것보다 정확합니다.</b> 어느 그림이 문제인지 AI가 직접 보고 1~7쪽 전체를 맞춥니다.</p>
+        </div>
+      </div>
+
+      <span class="mini">마무리</span>
+      <ol class="how">
+        <li><div><b>쪽 넘겨 보며 확인</b>아래 쪽 목록을 1쪽부터 넘기며 글과 그림이 맞는지 봅니다.</div></li>
+        <li><div><b>PDF로 받기</b><div class="path"><i>다운로드</i><i>PDF 표준</i></div></div></li>
+        <li><div><b>돌려 읽기</b>모둠끼리 그림책을 바꿔 읽고, 원작과 이어지는 부분을 찾아 말해 봅니다.</div></li>
+      </ol>
+      <div class="boxes">
+        <div class="box check"><h5>확인할 것</h5><ul><li>학생이 쓴 문장이 바뀌지 않았나요?</li><li>주인공 생김새와 옷차림이 1쪽부터 7쪽까지 같은가요?</li><li>원작 그림책의 그림을 그대로 베낀 장면은 없나요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>목도리, 지팡이처럼 눈에 보이는 특징을 정해 두면 인물이 덜 흔들립니다.</li><li>고칠 때는 문제 그림을 붙여서 보여 주세요.</li><li>그림을 새로 뽑을수록 월 AI 한도가 줄어듭니다. 고칠 부분만 말하세요.</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3 동영상 -->
+  <article class="lesson" id="l-video">
+    <header><span class="no">예시 3 · 동영상</span><h4>학교폭력예방 캠페인 영상 만들기</h4><span class="badge">학교폭력예방 · 도덕</span></header>
+    <div class="body">
+      <p class="std"><b>학교폭력예방교육</b> 학기별 1회 이상 (학교폭력예방법 제15조) · <b>도덕</b> [4도02-02] 친구 사이의 배려 · [4도02-03] 공감의 태도 · [4도03-02] 디지털 사회의 문제와 정보통신 윤리</p>
+      <div class="meta"><span><b>실습</b>25분</span><span><b>준비</b>메시지 한 문장 + 장면 세 개</span><span><b>대화</b>4번 + 편집기</span><span><b>결과물</b>자막 넣은 22초 영상</span></div>
+      <div class="two">
+        <figure class="shot"><video controls preload="metadata" poster="03_캔바실습/완성_장면1.jpg" src="03_캔바실습/학교폭력예방_캠페인_완성.mp4"></video><figcaption>캔바 AI로 실제로 만든 완성 영상 (22초, 배경 음악 포함)</figcaption></figure>
+        <div>
+          <span class="mini">이렇게 나왔어요</span>
+          <ul class="notes">
+            <li><b>영상 한 편은 약 5초예요.</b> 그래서 교실, 복도, 운동장 영상을 따로 세 편 만들었습니다.</li>
+            <li><b>영상 안에 한글 자막은 못 넣어요.</b> 캔바 AI가 먼저 알려 주고, 편집기에서 넣자며 추천 자막을 써 줬습니다.</li>
+            <li><b>만든 영상을 바로 이어 붙이지는 못해요.</b> 세 영상을 내려받아 대화창에 다시 올리자 자막 넣은 동영상 디자인 세 가지를 만들어 줬습니다.</li>
+            <li><b>결과에 실수가 있었어요.</b> 2쪽에 영상이 빠지고 3쪽에 다른 영상이 들어갔습니다. 다시 요청해도 같은 실수가 나와서 편집기에서 직접 고쳤습니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="frames four">
+        <figure><img src="03_캔바실습/완성_장면1.jpg" alt="교실 장면 위에 '혼자 있는 친구에게 먼저 다가가요' 자막"><figcaption>교실 · 자막 1</figcaption></figure>
+        <figure><img src="03_캔바실습/완성_장면2.jpg" alt="'작은 도움이 큰 힘이 돼요' 글자 카드"><figcaption>글자 카드 · 자막 2</figcaption></figure>
+        <figure><img src="03_캔바실습/완성_장면3.jpg" alt="복도에서 떨어진 책을 함께 줍는 아이들"><figcaption>복도 · 편집기에서 직접 넣음</figcaption></figure>
+        <figure><img src="03_캔바실습/완성_장면4.jpg" alt="운동장에서 손잡고 달리는 아이들과 '모른 척하지 않는 한 사람이 친구를 지켜요' 자막"><figcaption>운동장 · 자막 3</figcaption></figure>
+      </div>
+
+      <span class="mini">따라 하기 · 캔바 AI와 대화 네 번</span>
+      <div class="chain">
+        <div class="turn">
+          <div class="step"><b>대화 1</b>장면 설명하기</div>
+          <div class="prompt small">
+            <span class="tag">Canva AI → 새로운 대화 · 한국어로 써도 됩니다</span>
+            <pre id="pr-vid">초등학생이 만드는 학교폭력 예방 캠페인 영상을 만들어 줘.
+전하고 싶은 말은 '모른 척하지 않는 한 사람이 친구를 지켜요'야.
+첫 장면은 쉬는 시간 교실, 혼자 앉아 있는 친구에게 한 친구가 다가가 '같이 놀자'고 말을 건네는 장면이야.
+실제 사람 얼굴 대신 따뜻한 그림체 캐릭터로, 때리거나 다치는 장면은 보여 주지 마.
+글자와 자막 없이 가로 화면(16:9)으로 만들어 줘.</pre>
+            <button type="button" data-copy="pr-vid">복사</button>
+          </div>
+          <p class="after"><b>1~2분 뒤</b> 5초 남짓한 영상이 나옵니다. 영상을 누르면 오른쪽 위에 내려받기 단추가 있습니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 2</b>장면 더 만들기</div>
+          <div class="prompt small">
+            <span class="tag">같은 그림체를 이어 가도록</span>
+            <pre id="pr-vid2">같은 그림체와 같은 캐릭터로 이어지는 영상을 두 개 더 만들어 줘.
+영상 2: 복도에서 한 친구가 책을 떨어뜨리자 다른 친구들이 함께 주워 주는 장면.
+영상 3: 운동장에서 반 친구들이 손을 잡고 함께 달리며 웃는 장면.
+두 영상 모두 글자, 자막, 말풍선 없이 가로 화면(16:9)으로 해 줘.</pre>
+            <button type="button" data-copy="pr-vid2">복사</button>
+          </div>
+          <p class="after"><b>한도에 닿으면 한 편씩 나옵니다.</b> 남은 영상은 안내된 대기 시간이 지난 뒤 "이제 영상 3을 만들어 줘"라고 다시 요청합니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 3</b>영상 올려 이어 붙이기</div>
+          <div class="prompt small">
+            <span class="tag">내려받은 영상 세 개를 + → 업로드 → 기기에서 업로드로 올린 뒤</span>
+            <pre id="pr-vid3">세 영상을 올렸어. 교실 → 복도 → 운동장 순서로 이어 붙인 16:9 동영상 디자인을 만들고,
+장면마다 크고 읽기 쉬운 한글 자막을 넣어 줘.
+교실: '혼자 있는 친구에게 먼저 다가가요'
+복도: '작은 도움이 큰 힘이 돼요'
+운동장: '모른 척하지 않는 한 사람이 친구를 지켜요'</pre>
+            <button type="button" data-copy="pr-vid3">복사</button>
+          </div>
+          <p class="after"><b>디자인 세 가지가 나옵니다.</b> 하나씩 눌러 편집기에서 열고, 쪽마다 영상과 자막이 맞는지 처음부터 끝까지 봅니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 4</b>틀린 곳 고치기</div>
+          <div class="prompt small">
+            <span class="tag">틀린 곳을 쪽 번호로 콕 집어서</span>
+            <pre id="pr-vid4">2쪽('작은 도움이 큰 힘이 돼요')에는 영상이 없고, 3쪽에는 운동장 대신 복도 영상이 들어갔어.
+2쪽에 복도 영상, 3쪽에 운동장 영상을 넣어 줘. 자막, 색, 꾸밈은 그대로 둬.</pre>
+            <button type="button" data-copy="pr-vid4">복사</button>
+          </div>
+          <p class="after"><b>그래도 안 고쳐지면 편집기에서 직접 합니다.</b> 아래 '편집기에서 마무리'처럼 하면 1분이면 됩니다.</p>
+        </div>
+      </div>
+
+      <span class="mini">편집기에서 마무리</span>
+      <ol class="how">
+        <li><div><b>빠진 영상 넣기</b>타임라인에서 고칠 쪽을 누르고, 왼쪽 업로드 항목의 동영상 탭에서 영상을 누르면 그 뒤에 새 쪽으로 들어갑니다.<div class="path"><i>업로드 항목</i><i>동영상</i><i>영상 누르기</i></div></div></li>
+        <li><div><b>처음부터 끝까지 재생</b>쪽 순서, 자막이 보이는 시간, 배경 음악 크기를 확인합니다.<div class="path"><i>재생 ▶</i></div></div></li>
+        <li><div><b>MP4로 받기</b>720p면 학급에서 보기에 충분하고 파일도 가볍습니다.<div class="path"><i>공유</i><i>다운로드</i><i>MP4 동영상</i><i>720p</i></div></div></li>
+      </ol>
+
+      <span class="mini">교과에서 찾은 다른 영상 주제</span>
+      <div class="ideas">
+        <div class="idea"><b>우리 반 말 습관 캠페인</b>고운 말을 쓰자는 짧은 캠페인 영상<small>국어 [6국06-03] 복합양식 매체 자료 제작·공유</small></div>
+        <div class="idea"><b>1분 조사 발표 영상</b>조사한 내용을 핵심만 골라 영상으로 발표<small>국어 [6국01-05] 매체를 활용한 발표</small></div>
+        <div class="idea"><b>생활 속 용액 알리기</b>용액이 쓰이는 곳을 알리는 설명 영상<small>과학 [6과03-03] 동영상 제작·공유가 성취기준 해설에 나옴</small></div>
+        <div class="idea"><b>운동장·물놀이 안전 수칙</b>위험 상황과 대처 방법을 보여 주는 안전 영상<small>체육 [6체01-04] 위험 상황 예방과 대처</small></div>
+        <div class="idea"><b>만든 영상 학급에 올리기</b>캔바로 만든 영상을 학급 공간에 나누기<small>실과 [6실04-02] · [6실04-03] 디지털 콘텐츠 제작과 공유</small></div>
+        <div class="idea"><b>3~4학년용 간단 발표 영상</b>초상권·저작권을 지키며 만드는 발표 자료<small>국어 [4국06-02] · [4국06-03] 매체 소통 윤리</small></div>
+      </div>
+      <div class="boxes">
+        <div class="box check"><h5>확인할 것</h5><ul><li>쪽마다 영상과 자막이 맞게 짝지어졌나요?</li><li>친구의 실제 얼굴, 이름, 학교 이름이 나오지 않나요?</li><li>자막이 끝까지 읽힐 만큼 오래 보이나요?</li><li>피해를 겪은 친구가 보아도 괜찮은 표현인가요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>AI가 "안 된다"고 하면 대신 할 수 있는 방법을 물어보세요. 자막과 이어 붙이기 모두 다른 길을 알려 줬습니다.</li><li>AI 결과는 반드시 끝까지 재생해 보세요. 이번에도 영상이 바뀌어 들어간 실수가 있었습니다.</li><li>두 번 요청해도 같은 실수가 나오면 편집기에서 직접 고치는 편이 빠릅니다.</li><li>영상은 AI 사용량을 가장 많이 씁니다. 장면을 글로 먼저 확정하고 요청하세요.</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4 코딩 -->
+  <article class="lesson" id="l-code">
+    <header><span class="no">예시 4 · 코딩과 배포</span><h4>자연을 지키는 미니게임 만들기</h4><span class="badge">과학 · 수학 · 창체</span></header>
+    <div class="body">
+      <p class="std"><b>과학</b> [4과14-03] 인간 활동이 생태계에 미치는 영향을 조사하고, 생태계 보전을 위해 우리가 할 수 있는 일을 토의하여 실천할 수 있다. · <b>수학</b> [4수04-01] 막대그래프 · [4수04-02] 꺾은선그래프 (그래프를 그릴 때 공학 도구를 쓸 수 있다고 적혀 있습니다.)</p>
+
+      <span class="mini">중심 실습 · 부캉이처럼 바다로 돌아가는 게임</span>
+      <div class="two">
+        <figure class="shot empty"><span>선생님 완성 예시<br>미니게임 화면 자리</span></figure>
+        <div>
+          <ol class="how">
+            <li><div><b>먼저 해 보기</b>참고 게임을 한 판씩 해 보고 "왜 상어가 길을 잃었을까?"를 이야기합니다.<div class="path"><i><a href="https://busanshark.com/" target="_blank" rel="noopener">busanshark.com</a></i></div></div></li>
+            <li><div><b>우리 이야기 정하기</b>모둠이 지킬 동물, 피해야 할 것, 모으면 좋은 것을 한 줄씩 정합니다.</div></li>
+            <li><div><b>Canva 코드로 만들기</b>아래 요청문의 [ ] 칸을 모둠 이야기로 바꿔 넣습니다.<div class="path"><i>Canva AI</i><i>Canva 코드</i><i>요청문 입력</i></div></div></li>
+            <li><div><b>시험하고 하나씩 고치기</b>친구와 바꿔 해 보고, 고칠 점을 한 번에 하나만 요청합니다.</div></li>
+          </ol>
+        </div>
+      </div>
+      <div class="prompt small">
+        <span class="tag">복사해서 쓰는 요청문 · 자연보호 미니게임</span>
+        <pre id="pr-game">[길을 잃은 상어]가 [바다]로 돌아가도록 돕는 미니게임을 만들어 줘.
+동물은 위로 계속 헤엄치고, 학생은 왼쪽·오른쪽으로 움직여 [비닐봉지, 버려진 그물, 페트병]을 피해.
+[먹이]를 먹으면 점수가 올라가. 쓰레기에 부딪히면 그 쓰레기가 동물에게 주는 피해를 한 문장으로 보여 줘.
+게임이 끝나면 '자연을 지키는 행동' 세 가지 중 하나를 고르게 해 줘.
+키보드와 터치 둘 다 되게 하고, 이름이나 개인정보는 입력받지 마.</pre>
+        <button type="button" data-copy="pr-game">복사</button>
+      </div>
+      <div class="prompt small">
+        <span class="tag">고칠 때 · 한 번에 하나만</span>
+        <pre id="pr-game2">장애물이 내려오는 속도만 처음 10초 동안 느리게 해 줘. 점수 계산, 그림, 버튼 위치는 그대로 둬.</pre>
+        <button type="button" data-copy="pr-game2">복사</button>
+      </div>
+      <div class="warn"><b>참고 사례</b> · 2026년 9월 부산 북항 친수공원 수로에 들어왔다가 바다로 돌아간 상어 '부캉이' 이야기로 만든 게임입니다. 학생들에게 먼저 해 보게 하고 "우리 동네 동물이라면?"으로 이어 가세요. <a href="https://busanshark.com/" target="_blank" rel="noopener">부캉이의 집으로 가는 길</a></div>
+
+      <span class="mini" style="margin-top:12px">몸풀기 앱 · 짧게 하나씩</span>
+      <div class="apps" style="grid-template-columns:repeat(2,1fr)">
+        <div class="app">
+          <span class="mini">앱 1 · 수학</span>
+          <h5>표를 넣으면 그래프가 그려지는 앱</h5>
+          <figure class="shot empty" style="aspect-ratio:4/3"><span>완성 예시 자리</span></figure>
+          <div class="prompt"><pre id="pr-graph">표에 항목과 숫자를 넣으면 막대그래프와 꺾은선그래프를 바로 그려 주는 앱을 만들어 줘.
+왼쪽은 표야. 줄 추가와 삭제 버튼, 그래프 제목과 단위 입력칸을 둬.
+오른쪽에 두 그래프를 나란히 그리고, 범례와 0부터 시작하는 눈금, 막대 위 값을 보여 줘.
+숫자가 아닌 값을 넣으면 그 칸을 빨갛게 알려 줘. 초등 4학년이 쓰기 쉽게 글씨를 크게 해 줘.</pre><button type="button" data-copy="pr-graph">복사</button></div>
+        </div>
+        <div class="app">
+          <span class="mini">앱 2 · 교실</span>
+          <h5>수업 타이머</h5>
+          <figure class="shot empty" style="aspect-ratio:4/3"><span>완성 예시 자리</span></figure>
+          <div class="prompt"><pre id="pr-timer">수업 시간에 쓰는 타이머 앱을 만들어 줘.
+분과 초를 넣거나 1분, 3분, 5분 버튼으로 바로 시작해.
+시작, 일시정지, 다시 버튼을 크게 두고, 남은 시간이 줄어드는 원형 막대를 보여 줘.
+시간이 끝나면 화면이 부드럽게 깜빡이고, 소리는 켜고 끌 수 있게 해 줘. 전체 화면 버튼도 넣어 줘.</pre><button type="button" data-copy="pr-timer">복사</button></div>
+        </div>
+      </div>
+      <span class="mini" style="margin-top:12px">만든 앱을 친구들과 나누기</span>
+      <ol class="how">
+        <li><div><b>잘 되는 버전 남기기</b>Canva 코드는 고칠 때마다 버전이 저장됩니다. 잘 되는 버전을 확인해 둡니다.</div></li>
+        <li><div><b>웹사이트로 게시</b>완성한 앱을 웹사이트로 게시하고 주소를 복사합니다.<div class="path"><i>공유</i><i>웹사이트로 게시</i><i>주소 복사</i></div></div></li>
+        <li><div><b>학급에 나누기</b>주소를 학급 게시판이나 QR 코드로 나누고, 다른 모둠 게임을 해 본 뒤 한 줄 소감을 남깁니다.</div></li>
+      </ol>
+      <div class="boxes">
+        <div class="box check"><h5>확인할 것 · 앱 시험하기</h5><ul><li>버튼을 빠르게 여러 번 눌러도 망가지지 않나요?</li><li>빈칸, 0, 아주 큰 숫자를 넣어 보았나요?</li><li>휴대폰과 전자칠판에서 모두 열어 보았나요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>고칠 때는 "바꿀 것 하나 + 그대로 둘 것"을 함께 말하세요. 예: "시작 버튼만 초록색으로. 시간 계산과 배치는 그대로."</li><li>잘 되는 버전은 복제해 두고 복사본에서 고치세요.</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 5 수업자료 -->
+  <article class="lesson" id="l-poly">
+    <header><span class="no">예시 5 · 수업자료</span><h4>4학년 다각형, 정다각형 한 차시 발표 자료</h4><span class="badge">수학 · 교사용</span></header>
+    <div class="body">
+      <p class="std"><b>4학년 수학</b> [4수03-11] 다각형과 정다각형을 이해한다. · [4수03-12] 주어진 도형을 이용하여 여러 가지 모양을 만들거나 채우고 설명할 수 있다. · 차시: '정다각형을 알아볼까요?' (4-2 다각형 단원, 단원 번호는 출판사마다 다릅니다. 예: 아이스크림 6단원, 비상 4단원)</p>
+      <div class="meta"><span><b>실습</b>15분</span><span><b>준비</b>차시 목표 한 줄 + 수업 순서</span><span><b>대화</b>2번</span><span><b>결과물</b>8쪽 수업 발표 자료</span></div>
+      <div class="two">
+        <figure class="shot"><img src="03_캔바실습/다각형_목표.png" alt="캔바 AI로 만든 발표 자료 첫 쪽. 학습 목표 '정다각형의 뜻과 이름을 알 수 있어요'와 여러 정다각형 그림"><figcaption>캔바 AI로 실제로 만든 결과 (요청 1번 + 고치기 1번)</figcaption></figure>
+        <div>
+          <span class="mini">이렇게 나왔어요</span>
+          <ul class="notes">
+            <li><b>개요부터 보여 줘요.</b> 여덟 쪽 제목이 먼저 나오고, '프레젠테이션 생성'을 눌러야 만들어집니다. 순서를 바꾸려면 이때 말하면 됩니다.</li>
+            <li><b>뜻은 적어 준 그대로 썼어요.</b> "변의 길이가 모두 같고, 각의 크기가 모두 같은 다각형"을 요청문에 정확히 적어 줬기 때문입니다.</li>
+            <li><b>도형이 정확했어요.</b> 같은 변에는 눈금, 같은 각에는 표시를 넣었고, 마름모와 직사각형도 왜 정다각형이 아닌지 그림으로 보여 줬습니다.</li>
+            <li><b>손볼 곳이 있었어요.</b> 맨 앞에 빈 쪽이 생겼고, 퀴즈 3번은 문제 옆에 정답이 쓰여 있었습니다. 대화 2에서 둘 다 고쳤습니다.</li>
+            <li><b>그래도 사람이 한 번 더 봐야 해요.</b> 퀴즈 1번에도 정답이 그대로 보입니다. 이런 곳은 편집기에서 직접 지우는 편이 빠릅니다.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="frames four">
+        <figure><img src="03_캔바실습/다각형_두무리.png" alt="변과 각이 모두 같은 도형과 그렇지 않은 도형으로 나눈 쪽"><figcaption>두 무리로 나누기</figcaption></figure>
+        <figure><img src="03_캔바실습/다각형_이름.png" alt="정삼각형부터 정팔각형까지 이름을 붙인 쪽"><figcaption>이름 붙이기</figcaption></figure>
+        <figure><img src="03_캔바실습/다각형_헷갈림.png" alt="마름모는 변은 같지만 각이 다르고 직사각형은 각은 같지만 변이 다르다는 쪽"><figcaption>헷갈리는 도형</figcaption></figure>
+        <figure><img src="03_캔바실습/다각형_퀴즈.png" alt="확인 퀴즈 세 문제"><figcaption>확인 퀴즈</figcaption></figure>
+      </div>
+
+      <span class="mini">따라 하기 · 캔바 AI와 대화 두 번</span>
+      <div class="chain">
+        <div class="turn">
+          <div class="step"><b>대화 1</b>차시와 순서 알려 주기</div>
+          <div class="prompt small">
+            <span class="tag">Canva AI → 새로운 대화 · 목표, 뜻, 순서를 내가 정해서 적어 줍니다</span>
+            <pre id="pr-poly">초등 4학년 2학기 수학 '다각형' 단원의 '정다각형을 알아볼까요?' 한 차시(40분) 수업용 발표 자료를 만들어 줘.
+학습 목표는 '정다각형의 뜻과 이름을 알 수 있다'야.
+정다각형은 '변의 길이가 모두 같고, 각의 크기가 모두 같은 다각형'이라고 정확히 써 줘.
+구성은 8장이야.
+(1) 학습 목표
+(2) 생활 속 다각형 찾기: 벌집, 표지판, 보도블록 그림
+(3) 두 무리로 나누기: 변과 각이 모두 같은 도형 / 그렇지 않은 도형
+(4) 정다각형의 뜻
+(5) 이름 붙이기: 정삼각형, 정사각형, 정오각형, 정육각형, 정팔각형
+(6) 헷갈리는 도형: 마름모는 변은 같지만 각이 다르고, 직사각형은 각은 같지만 변이 달라서 정다각형이 아니야
+(7) 확인 퀴즈 3문제
+(8) 오늘 배운 내용 정리
+도형은 정확한 모양으로 그리고, 글씨는 크게, 초등 4학년 눈높이로 해 줘.</pre>
+            <button type="button" data-copy="pr-poly">복사</button>
+          </div>
+          <p class="after"><b>개요가 먼저 나옵니다.</b> 여덟 쪽 제목을 확인하고 '프레젠테이션 생성'을 누르면 약 1분 뒤 발표 자료가 나타납니다.</p>
+        </div>
+        <div class="turn">
+          <div class="step"><b>대화 2</b>쪽마다 확인하고 고치기</div>
+          <div class="prompt small">
+            <span class="tag">고칠 곳만 콕 집어서</span>
+            <pre id="pr-poly2">두 군데만 고쳐 줘.
+(1) 맨 앞의 빈 1쪽을 지워 줘.
+(2) 확인 퀴즈 3번은 정답이 문제 옆에 바로 보여. 정답 글을 빼고 학생이 쓸 빈칸으로 바꿔 줘.
+나머지는 그대로 둬.</pre>
+            <button type="button" data-copy="pr-poly2">복사</button>
+          </div>
+          <p class="after"><b>고치기 전에 한 쪽씩 넘겨 보세요.</b> 수학 자료는 아래 '확인할 것'을 기준으로 봅니다. 사용 한도에 닿은 뒤라면 안내된 대기 시간이 지나고 같은 요청을 다시 보내야 합니다.</p>
+        </div>
+      </div>
+
+      <span class="mini">편집기에서 마무리</span>
+      <ol class="how">
+        <li><div><b>우리 교과서에 맞추기</b>교과서 그림, 발문, 용어(변, 꼭짓점, 각)와 다르게 쓰인 곳을 고칩니다.<div class="path"><i>디자인 편집</i><i>글자 눌러 고치기</i></div></div></li>
+        <li><div><b>발문은 메모에</b>쪽마다 선생님이 할 질문을 발표자 메모에 적어 두면 화면은 깔끔하게 유지됩니다.<div class="path"><i>아래 메모</i><i>발문 적기</i></div></div></li>
+        <li><div><b>수업에서 띄우기</b>전체 화면으로 보여 주고, 퀴즈 쪽은 PDF로 받아 활동지로 나눠도 됩니다.<div class="path"><i>프레젠테이션</i></div><div class="path"><i>공유</i><i>다운로드</i><i>PDF 인쇄</i></div></div></li>
+      </ol>
+
+      <div class="prompt small">
+        <span class="tag">다른 차시에 그대로 쓰는 틀 · [ ] 칸만 바꾸세요</span>
+        <pre id="pr-poly3">초등 [학년] [학기] [과목] '[단원]' 단원의 '[차시 제목]' 한 차시(40분) 수업용 발표 자료를 만들어 줘.
+학습 목표는 '[목표]'야.
+[핵심 개념]은 '[교과서에 나온 뜻 그대로]'라고 정확히 써 줘.
+구성은 [N]장이야. (1) 학습 목표 (2) [생활 속 예] (3) [탐구 활동] (4) [개념 정리] (5) [헷갈리는 예] (6) 확인 문제 [N]개 (7) 정리
+내가 적지 않은 정의, 수치, 정답은 지어내지 말고, 글씨는 크게, [학년] 눈높이로 해 줘.</pre>
+        <button type="button" data-copy="pr-poly3">복사</button>
+      </div>
+
+      <div class="boxes">
+        <div class="box check"><h5>확인할 것</h5><ul><li>뜻이 교과서 문장과 같나요?</li><li>정다각형 그림의 변과 각이 정말 모두 같나요? 눈금과 각 표시가 맞게 붙었나요?</li><li>퀴즈마다 정답이 하나로 정해지나요? 정답이 문제 옆에 미리 보이지 않나요?</li><li>생활 속 사진은 학생이 보기에 알맞고, 쓸 수 있는 자료인가요?</li></ul></div>
+        <div class="box tip"><h5>그래서 이렇게 쓰세요</h5><ul><li>목표, 뜻, 순서는 선생님이 정해서 적어 주세요. AI는 모양을 만들고, 내용은 선생님이 책임집니다.</li><li>개요 단계에서 순서를 먼저 고치면 다시 만드는 수고가 줄어듭니다.</li><li>한 번 만든 요청문은 틀로 남겨 두고, 다음 차시에는 [ ] 칸만 바꿔 쓰세요.</li></ul></div>
+      </div>
+    </div>
+  </article>
+
+  <p class="src">근거 · 2022 개정 교육과정(교육부 고시 제2022-33호) 국어·사회·수학·과학·도덕·체육·실과 별책 · <a href="https://www.law.go.kr/법령/학교폭력예방및대책에관한법률" target="_blank" rel="noopener">학교폭력예방법</a> (2026. 12. 11. 확인) · 3~4학년 사회·수학·과학은 검정 교과서라 단원 이름과 학기는 출판사마다 다를 수 있습니다.</p>
+
+  <div class="finale">
+    <h3>학생과 함께 캔바 AI를 쓸 수 있습니다</h3>
+    <ol>
+      <li>내용은 학생이 정합니다. 조사하고, 쓰고, 메시지를 고릅니다.</li>
+      <li>캔바 AI는 모양을 만듭니다. 브로슈어, 그림책, 영상, 앱, 수업 자료로.</li>
+      <li>사람이 끝까지 확인합니다. 사실, 표현, 개인정보, 작동.</li>
+    </ol>
+  </div>
+</section>
+</main>
+
+<footer>무무아카데미 · 교원 연수 교재 · 장면 그림은 AI로 만든 삽화입니다.</footer>
+<div class="toast" id="toast">복사했어요</div>
+
+<script>
+// 장면이 화면에 들어오면 그림과 글이 나타난다
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) e.target.classList.add('in');
+}), {threshold: .45});
+document.querySelectorAll('.scene').forEach(s => io.observe(s));
+
+// 머리띠에서 지금 보는 PART 표시
+const nav = [...document.querySelectorAll('.top nav a')];
+const marks = nav.map(a => document.querySelector(a.getAttribute('href')));
+addEventListener('scroll', () => {
+  let cur = -1;
+  marks.forEach((m, i) => { if (m && m.getBoundingClientRect().top < innerHeight * .5) cur = i; });
+  nav.forEach((a, i) => a.classList.toggle('on', i === cur));
+}, {passive: true});
+
+// 복사 버튼
+const toast = document.getElementById('toast');
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  const text = document.getElementById(b.dataset.copy).innerText;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = document.createElement('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 1400);
+}));
+
+// 강의 중 키보드로 한 칸씩: → ↓ PageDown 다음, ← ↑ PageUp 이전
+const stops = () => [...document.querySelectorAll('.hero,.part-head,.scene,.wrap,.later,.unit,.lesson,.finale')];
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,button')) return;
+  const next = ['ArrowRight','ArrowDown','PageDown'].includes(e.key);
+  const prev = ['ArrowLeft','ArrowUp','PageUp'].includes(e.key);
+  if (!next && !prev) return;
+  e.preventDefault();
+  const head = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--head'));
+  const list = stops();
+  const tops = list.map(s => s.getBoundingClientRect().top - head);
+  const i = next ? tops.findIndex(t => t > 4) : tops.findLastIndex(t => t < -4);
+  const room = innerHeight - head;
+  // 긴 교재 구간은 한 화면씩 내리고, 다음 칸이 가까우면 그 칸으로 맞춘다
+  if (i < 0 || Math.abs(tops[i]) > room) scrollBy({top: (next ? 1 : -1) * room * .85, behavior: 'smooth'});
+  else list[i].scrollIntoView({behavior: 'smooth'});
+});
+</script>
+</body>
+</html>
